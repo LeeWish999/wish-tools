@@ -3,27 +3,136 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
 <title>MP4 → WAV 与 WAV → MP4 · 本地音视频小工具</title>
+<script>
+/* 主题预置（极小内联脚本，放在样式之前执行，避免首屏闪一下错误主题）：
+   1) 读 localStorage 里用户手动选过的主题；
+   2) 没保存过就跟随系统的 prefers-color-scheme；
+   3) 把结果写到 <html data-theme="…">，CSS 变量据此切换整套配色。
+   file:// 下 localStorage 可能抛异常，这里全部静默降级。 */
+(function () {
+  var KEY = 'mp4wav.theme';
+  var saved = null;
+  try { saved = window.localStorage.getItem(KEY); } catch (e) { saved = null; }
+  var theme = (saved === 'dark' || saved === 'light') ? saved : null;
+  if (!theme) {
+    var mql = null;
+    try { mql = window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null; } catch (e) { mql = null; }
+    theme = (mql && mql.matches) ? 'light' : 'dark';
+  }
+  document.documentElement.setAttribute('data-theme', theme);
+})();
+</script>
 <style>
+  /* ==========================================================================
+   * 主题变量（唯一强调色 #ff1904，红 / 黑 / 白 / 灰体系）
+   *   默认（无 data-theme 或 data-theme="dark"）= 深色：黑底 + 红点缀
+   *   :root[data-theme="light"] = 浅色：白底黑字 + 红点缀
+   * data-theme 由 <head> 里的内联脚本在首屏渲染前写到 <html> 上。
+   * ======================================================================== */
   :root{
-    --bg:#f4f5f7;
-    --card:#ffffff;
-    --card-2:#fafbfc;
-    --ink:#111827;
-    --ink-2:#374151;
-    --muted:#6b7280;
-    --line:#e5e7eb;
-    --line-2:#d1d5db;
-    --accent:#2563eb;
-    --accent-dark:#1d4ed8;
-    --accent-soft:#eff6ff;
-    --ok:#15803d;
-    --err:#b91c1c;
-    --warn:#b45309;
+    color-scheme:dark;
+    /* 底色 / 面 */
+    --bg:#0a0a0b;
+    --card:#151517;
+    --card-2:#1c1c20;
+    --hover-bg:#212126;
+    --field-bg:#17171a;
+    --field-off:#141417;
+    --thumb-bg:#1c1c20;
+    --note-bg:#141417;
+    --code-bg:#26262b;
+    --tabbar:#1c1c20;
+    /* 文字 */
+    --ink:#f4f4f6;
+    --ink-2:#c8c8cf;
+    --muted:#8b8b94;
+    --faint:#61616a;
+    /* 线 / 图标 */
+    --line:#26262b;
+    --line-2:#3b3b42;
+    --line-strong:#5c5c66;
+    --icon:#6a6a74;
+    /* 强调色（红） */
+    --accent:#ff1904;
+    --accent-dark:#cc1403;
+    --accent-soft:rgba(255,25,4,.14);
+    --accent-ink:#ffffff;
+    --accent-shadow:rgba(255,25,4,.30);
+    --accent-ring:rgba(255,25,4,.42);
+    --accent-line:rgba(255,25,4,.55);
+    --accent-off:#26262b;
+    --accent-off-ink:#70707a;
+    /* 进度槽 */
+    --track:#232327;
+    /* 状态色（仅用于状态文字 / 横幅，均非蓝色） */
+    --ok:#4cd07d;
+    --ok-ink:#7ee2a3;
+    --ok-bg:rgba(76,208,125,.12);
+    --ok-line:rgba(76,208,125,.36);
+    --err:#ff5a48;
+    --err-ink:#ff9e94;
+    --err-bg:rgba(255,25,4,.12);
+    --err-line:rgba(255,25,4,.42);
+    --warn:#e8a33d;
+    --warn-ink:#f0bd6e;
+    --warn-bg:rgba(232,163,61,.10);
+    --warn-line:rgba(232,163,61,.36);
+    /* 阴影 */
+    --shadow:0 1px 3px rgba(0,0,0,.5);
+    --shadow-tab:0 1px 2px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.05);
+    /* 其它 */
     --radius:14px;
     --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
     --sans:system-ui,-apple-system,"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC",sans-serif;
   }
+  :root[data-theme="light"]{
+    color-scheme:light;
+    --bg:#f7f7f8;
+    --card:#ffffff;
+    --card-2:#fafafb;
+    --hover-bg:#f1f1f4;
+    --field-bg:#ffffff;
+    --field-off:#f1f1f4;
+    --thumb-bg:#f1f1f4;
+    --note-bg:#fafafb;
+    --code-bg:#eeeef1;
+    --tabbar:#ededf0;
+    --ink:#0b0b0d;
+    --ink-2:#3a3a41;
+    --muted:#6c6c75;
+    --faint:#94949c;
+    --line:#e6e6ea;
+    --line-2:#d2d2d9;
+    --line-strong:#a9a9b2;
+    --icon:#9c9ca6;
+    --accent:#ff1904;
+    --accent-dark:#cc1403;
+    --accent-soft:#fff1ef;
+    --accent-ink:#ffffff;
+    --accent-shadow:rgba(255,25,4,.22);
+    --accent-ring:rgba(255,25,4,.35);
+    --accent-line:rgba(255,25,4,.45);
+    --accent-off:#ededf0;
+    --accent-off-ink:#a3a3ab;
+    --track:#e6e6ea;
+    --ok:#15803d;
+    --ok-ink:#15803d;
+    --ok-bg:#f0fdf4;
+    --ok-line:#bbf7d0;
+    --err:#c2170a;
+    --err-ink:#c2170a;
+    --err-bg:#fef2f2;
+    --err-line:#fecaca;
+    --warn:#b45309;
+    --warn-ink:#b45309;
+    --warn-bg:#fffbeb;
+    --warn-line:#fde68a;
+    --shadow:0 1px 2px rgba(16,24,40,.05);
+    --shadow-tab:0 1px 2px rgba(16,24,40,.10),0 0 0 1px rgba(16,24,40,.04);
+  }
+
   *{box-sizing:border-box;}
   html,body{margin:0;padding:0;}
   body{
@@ -35,6 +144,35 @@
     -webkit-font-smoothing:antialiased;
   }
   .page{width:880px;max-width:calc(100vw - 32px);margin:0 auto;padding:36px 0 64px;}
+
+  /* ---------- 主题切换 ---------- */
+  .topbar{
+    display:flex;
+    justify-content:flex-end;
+    margin:-14px 0 10px;
+  }
+  .theme-toggle{
+    appearance:none;
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    font:inherit;
+    font-size:12.5px;
+    font-weight:600;
+    padding:6px 13px;
+    border-radius:999px;
+    border:1px solid var(--line-2);
+    background:var(--card);
+    color:var(--ink-2);
+    cursor:pointer;
+    transition:background .15s,border-color .15s,color .15s;
+  }
+  .theme-toggle:hover{background:var(--hover-bg);border-color:var(--accent);color:var(--ink);}
+  .theme-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+  .theme-toggle svg{width:15px;height:15px;display:block;flex:0 0 auto;}
+  .theme-toggle .tt-label{line-height:1;letter-spacing:.3px;}
+  :root[data-theme="light"] .theme-toggle .tt-icon-moon{display:none;}
+  :root:not([data-theme="light"]) .theme-toggle .tt-icon-sun{display:none;}
 
   /* ---------- 页眉 ---------- */
   .hero{margin-bottom:22px;}
@@ -54,14 +192,14 @@
     margin-top:14px;
     padding:11px 14px;
     border-radius:10px;
-    border:1px solid #fde68a;
-    background:#fffbeb;
-    color:#92400e;
+    border:1px solid var(--warn-line);
+    background:var(--warn-bg);
+    color:var(--warn-ink);
     font-size:13px;
     line-height:1.55;
   }
-  .banner.is-bad{border-color:#fecaca;background:#fef2f2;color:#991b1b;}
-  .banner.is-ok{border-color:#bbf7d0;background:#f0fdf4;color:#166534;}
+  .banner.is-bad{border-color:var(--err-line);background:var(--err-bg);color:var(--err-ink);}
+  .banner.is-ok{border-color:var(--ok-line);background:var(--ok-bg);color:var(--ok-ink);}
   .banner b{font-weight:600;}
 
   /* ---------- Tabs ---------- */
@@ -70,7 +208,7 @@
     gap:6px;
     padding:5px;
     margin-bottom:16px;
-    background:#e9ebef;
+    background:var(--tabbar);
     border-radius:12px;
   }
   .tab{
@@ -88,7 +226,8 @@
     transition:background .15s,color .15s,box-shadow .15s;
   }
   .tab:hover{color:var(--ink);}
-  .tab.is-active{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(16,24,40,.10),0 0 0 1px rgba(16,24,40,.04);}
+  .tab.is-active{background:var(--accent);color:var(--accent-ink);box-shadow:none;}
+  .tab.is-active:hover{color:var(--accent-ink);}
   .tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
 
   /* ---------- 卡片 ---------- */
@@ -96,7 +235,7 @@
     background:var(--card);
     border:1px solid var(--line);
     border-radius:var(--radius);
-    box-shadow:0 1px 2px rgba(16,24,40,.04);
+    box-shadow:var(--shadow);
     padding:22px;
   }
   .card + .card{margin-top:16px;}
@@ -127,14 +266,14 @@
     transition:border-color .15s,background .15s,box-shadow .15s;
     user-select:none;
   }
-  .dropzone:hover{border-color:#9ca3af;background:#f6f8fa;}
+  .dropzone:hover{border-color:var(--line-strong);background:var(--hover-bg);}
   .dropzone:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
   .dropzone.is-over{
     border-color:var(--accent);
     background:var(--accent-soft);
-    box-shadow:inset 0 0 0 1px rgba(37,99,235,.25);
+    box-shadow:inset 0 0 0 1px var(--accent-ring);
   }
-  .dropzone .dz-icon{width:34px;height:34px;color:#9ca3af;margin-bottom:4px;}
+  .dropzone .dz-icon{width:34px;height:34px;color:var(--icon);margin-bottom:4px;}
   .dropzone.is-over .dz-icon{color:var(--accent);}
   .dropzone .dz-main{font-size:14px;font-weight:550;color:var(--ink);}
   .dropzone .dz-sub{font-size:12.5px;color:var(--muted);}
@@ -142,7 +281,7 @@
     margin-top:6px;
     font-family:var(--mono);
     font-size:12.5px;
-    color:var(--accent-dark);
+    color:var(--ink);
     max-width:100%;
     overflow-wrap:anywhere;
   }
@@ -184,28 +323,28 @@
     padding:8px 32px 8px 11px;
     border:1px solid var(--line-2);
     border-radius:9px;
-    background-color:#fff;
+    background-color:var(--field-bg);
     /* 纯 CSS 画的下拉箭头（不使用任何图片或 data URI） */
-    background-image:linear-gradient(45deg,transparent 50%,#6b7280 50%),linear-gradient(135deg,#6b7280 50%,transparent 50%);
+    background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
     background-repeat:no-repeat;
     background-size:5px 5px,5px 5px;
     background-position:calc(100% - 16px) center,calc(100% - 11px) center;
     cursor:pointer;
   }
   select:focus-visible{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent);}
-  select:disabled{background-color:#f3f4f6;color:var(--muted);cursor:not-allowed;}
+  select:disabled{background-color:var(--field-off);color:var(--muted);cursor:not-allowed;}
 
   .note{
     margin:14px 0 0;
     padding:10px 13px;
-    border-left:3px solid #cbd5e1;
-    background:#f8fafc;
+    border-left:3px solid var(--line-2);
+    background:var(--note-bg);
     border-radius:0 8px 8px 0;
-    color:#475569;
+    color:var(--ink-2);
     font-size:12.5px;
     line-height:1.6;
   }
-  .note code{font-family:var(--mono);font-size:12px;background:#eef2f6;padding:1px 5px;border-radius:4px;}
+  .note code{font-family:var(--mono);font-size:12px;background:var(--code-bg);padding:1px 5px;border-radius:4px;color:var(--ink);}
 
   /* ---------- 按钮 ---------- */
   .actions{display:flex;align-items:center;gap:10px;margin-top:18px;flex-wrap:wrap;}
@@ -225,32 +364,32 @@
     transition:background .15s,border-color .15s,color .15s,box-shadow .15s;
   }
   .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
-  .btn.primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 1px 2px rgba(37,99,235,.25);}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 1px 2px var(--accent-shadow);}
   .btn.primary:hover:not(:disabled){background:var(--accent-dark);}
-  .btn.primary:disabled{background:#c7d2fe;color:#fff;box-shadow:none;cursor:not-allowed;}
-  .btn.ghost{background:#fff;color:var(--ink-2);border-color:var(--line-2);}
-  .btn.ghost:hover:not(:disabled){background:#f3f4f6;border-color:#9ca3af;color:var(--ink);}
-  .btn.ghost:disabled{color:#9ca3af;border-color:var(--line);cursor:not-allowed;}
-  .btn.download{background:#15803d;color:#fff;box-shadow:0 1px 2px rgba(21,128,61,.25);}
-  .btn.download:hover{background:#166534;}
+  .btn.primary:disabled{background:var(--accent-off);color:var(--accent-off-ink);box-shadow:none;cursor:not-allowed;}
+  .btn.ghost{background:var(--card);color:var(--ink-2);border-color:var(--line-2);}
+  .btn.ghost:hover:not(:disabled){background:var(--hover-bg);border-color:var(--line-strong);color:var(--ink);}
+  .btn.ghost:disabled{color:var(--muted);border-color:var(--line);cursor:not-allowed;}
+  .btn.download{background:var(--accent);color:var(--accent-ink);box-shadow:0 1px 2px var(--accent-shadow);}
+  .btn.download:hover{background:var(--accent-dark);}
 
   /* ---------- 进度 ---------- */
   .progress-area{margin-top:18px;}
   .progress{
     height:8px;
     border-radius:999px;
-    background:#e8ebef;
+    background:var(--track);
     overflow:hidden;
   }
   .progress .bar{
     height:100%;
     width:0%;
     border-radius:999px;
-    background:linear-gradient(90deg,#3b82f6,#2563eb);
+    background:linear-gradient(90deg,var(--accent-dark),var(--accent));
     transition:width .18s ease;
   }
-  .progress.is-done .bar{background:linear-gradient(90deg,#22c55e,#15803d);}
-  .progress.is-busy .bar{background-image:linear-gradient(90deg,#3b82f6,#2563eb,#3b82f6);background-size:200% 100%;animation:slide 1.1s linear infinite;}
+  .progress.is-done .bar{background:var(--accent);}
+  .progress.is-busy .bar{background-image:linear-gradient(90deg,var(--accent-dark),var(--accent),var(--accent-dark));background-size:200% 100%;animation:slide 1.1s linear infinite;}
   @keyframes slide{from{background-position:0 0}to{background-position:-200% 0}}
   .progress-head{
     display:flex;
@@ -281,11 +420,11 @@
     flex-wrap:wrap;
     margin-top:16px;
     padding:13px 16px;
-    border:1px solid #bbf7d0;
-    background:#f0fdf4;
+    border:1px solid var(--accent-line);
+    background:var(--accent-soft);
     border-radius:10px;
   }
-  .result .outinfo{font-size:12.5px;color:#166534;overflow-wrap:anywhere;}
+  .result .outinfo{font-size:12.5px;color:var(--ink-2);overflow-wrap:anywhere;}
 
   /* ---------- 图片选择行 ---------- */
   .cover-row{
@@ -300,16 +439,17 @@
     width:96px;height:54px;
     border-radius:7px;
     border:1px solid var(--line-2);
-    background:#f3f4f6 center/cover no-repeat;
+    background:var(--thumb-bg) center/cover no-repeat;
     flex:0 0 auto;
   }
+  .cover-thumb.is-over{border-color:var(--accent);}
   .cover-info{font-size:12.5px;color:var(--muted);overflow-wrap:anywhere;flex:1 1 160px;}
   .btn.small{font-size:12.5px;padding:6px 12px;}
 
   footer.foot{
     margin-top:22px;
     text-align:center;
-    color:#94a3b8;
+    color:var(--faint);
     font-size:12px;
     line-height:1.7;
   }
@@ -318,6 +458,19 @@
 </head>
 <body>
 <div class="page">
+
+  <div class="topbar">
+    <button type="button" class="theme-toggle" id="theme-toggle" aria-label="切换深浅主题" title="切换深浅主题">
+      <svg class="tt-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"></circle>
+        <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"></path>
+      </svg>
+      <svg class="tt-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20.4 14.6A8.6 8.6 0 0 1 9.4 3.6a8.6 8.6 0 1 0 11 11z"></path>
+      </svg>
+      <span class="tt-label" id="theme-label">深色</span>
+    </button>
+  </div>
 
   <header class="hero">
     <h1>MP4 → WAV / WAV → MP4 转换</h1>
@@ -424,7 +577,7 @@
     <div class="cover-row">
       <span class="cover-label">封面图片（可选）</span>
       <div class="cover-thumb" id="cover-thumb" aria-hidden="true"></div>
-      <span class="cover-info" id="cover-info">未选择图片：将用程序生成的深色卡片作为画面。</span>
+      <span class="cover-info" id="cover-info">未选择图片：将用程序生成的卡片（配色随当前主题）作为画面。</span>
       <button type="button" class="btn ghost small" id="pick-cover">选择图片…</button>
       <button type="button" class="btn ghost small" id="clear-cover" disabled>清除</button>
       <input type="file" id="file-cover" class="hidden" accept="image/*">
@@ -3056,40 +3209,120 @@ ensureNotFinalized_fn = function() {
     ctx.drawImage(source, (VIDEO_W - dw) / 2, (VIDEO_H - dh) / 2, dw, dh);
   }
 
+  /* --------------------------------------------------------------------------
+   * 主题（深浅两套）
+   *   data-theme 由 <head> 里的极小内联脚本写到 <html> 上；这里只负责读取，
+   *   以及把「用户手动选择」写进 localStorage（try/catch，file:// 下静默降级）。
+   *   画布配色同样跟着当前主题走（每张卡片重新取一次调色板）。
+   * ------------------------------------------------------------------------ */
+  const THEME_KEY = 'mp4wav.theme';
+
+  /** 当前生效的主题：'dark' 或 'light' */
+  function getTheme() {
+    return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  }
+
+  /** 读出用户手动保存过的主题；没保存过（或不可读）返回 null */
+  function readStoredTheme() {
+    try {
+      const v = window.localStorage.getItem(THEME_KEY);
+      return (v === 'dark' || v === 'light') ? v : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /** 写入用户手动选择的主题；file:// 下 localStorage 可能抛异常，静默忽略 */
+  function writeStoredTheme(theme) {
+    try { window.localStorage.setItem(THEME_KEY, theme); } catch (_) { /* 忽略 */ }
+  }
+
+  // 画布调色板：强调色（色条 / 徽标 / 进度条 / 眉标）恒为 #ff1904，其余按主题取
+  const CARD_PALETTE = {
+    dark: {
+      bg: ['#0a0a0b', '#151517', '#08080a'],
+      glowA: ['rgba(255,25,4,0.30)', 'rgba(255,25,4,0.10)', 'rgba(255,25,4,0)'],
+      glowB: ['rgba(255,25,4,0.16)', 'rgba(255,25,4,0)'],
+      ring: 'rgba(255,255,255,0.08)',
+      cardFill: 'rgba(255,255,255,0.05)',
+      cardStroke: 'rgba(255,255,255,0.16)',
+      accent: '#ff1904',
+      badgeFill: 'rgba(255,25,4,0.18)',
+      badgeStroke: 'rgba(255,25,4,0.55)',
+      badgeGlyph: '#ffffff',
+      eyebrow: '#ff1904',
+      title: '#f4f4f6',
+      meta: '#c8c8cf',
+      spec: '#8b8b94',
+      foot: '#61616a',
+      barOuter: '#08080a',
+      barTrack: '#232327',
+    },
+    light: {
+      bg: ['#ffffff', '#f7f7f8', '#f0f0f2'],
+      glowA: ['rgba(255,25,4,0.14)', 'rgba(255,25,4,0.05)', 'rgba(255,25,4,0)'],
+      glowB: ['rgba(255,25,4,0.08)', 'rgba(255,25,4,0)'],
+      ring: 'rgba(0,0,0,0.06)',
+      cardFill: 'rgba(0,0,0,0.025)',
+      cardStroke: 'rgba(0,0,0,0.14)',
+      accent: '#ff1904',
+      badgeFill: 'rgba(255,25,4,0.10)',
+      badgeStroke: 'rgba(255,25,4,0.45)',
+      badgeGlyph: '#0b0b0d',
+      eyebrow: '#ff1904',
+      title: '#0b0b0d',
+      meta: '#3a3a41',
+      spec: '#6c6c75',
+      foot: '#94949c',
+      barOuter: '#f0f0f2',
+      barTrack: '#dedee4',
+    },
+  };
+
+  /** 按当前主题取画布调色板 */
+  function currentCardPalette() {
+    return getTheme() === 'light' ? CARD_PALETTE.light : CARD_PALETTE.dark;
+  }
+
+  // 画布 → 建卡时的调色板快照：同一次编码期间配色不因中途切主题而变
+  const cardPaletteByCtx = new WeakMap();
+
   const CARD_BAR = { x: 140, y: 676, w: VIDEO_W - 280, h: 8 };
 
-  /** 程序生成的深色卡片：渐变底 + 原文件名 + 时长 + 「1280×720 · 25fps」 */
+  /** 程序生成的卡片：渐变底 + 原文件名 + 时长 + 「1280×720 · 25fps」。
+   *  配色随当前主题（深色 = 黑底红点缀，浅色 = 白底黑字红点缀）。 */
   function drawCard(ctx, meta) {
     const W = VIDEO_W;
     const H = VIDEO_H;
+    const pal = cardPaletteByCtx.get(ctx) || currentCardPalette();
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
 
-    // 深色渐变底
+    // 底色渐变（深色=黑，浅色=白）
     const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#0b1220');
-    bg.addColorStop(0.55, '#111c31');
-    bg.addColorStop(1, '#0a0f1a');
+    bg.addColorStop(0, pal.bg[0]);
+    bg.addColorStop(0.55, pal.bg[1]);
+    bg.addColorStop(1, pal.bg[2]);
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
 
-    // 右上角柔光
+    // 右上角柔光（红）
     const glow = ctx.createRadialGradient(W * 0.82, H * 0.14, 0, W * 0.82, H * 0.14, W * 0.6);
-    glow.addColorStop(0, 'rgba(59,130,246,0.30)');
-    glow.addColorStop(0.45, 'rgba(37,99,235,0.10)');
-    glow.addColorStop(1, 'rgba(37,99,235,0)');
+    glow.addColorStop(0, pal.glowA[0]);
+    glow.addColorStop(0.45, pal.glowA[1]);
+    glow.addColorStop(1, pal.glowA[2]);
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
 
-    // 左下角柔光
+    // 左下角柔光（红）
     const glow2 = ctx.createRadialGradient(W * 0.1, H * 0.95, 0, W * 0.1, H * 0.95, W * 0.5);
-    glow2.addColorStop(0, 'rgba(99,102,241,0.16)');
-    glow2.addColorStop(1, 'rgba(99,102,241,0)');
+    glow2.addColorStop(0, pal.glowB[0]);
+    glow2.addColorStop(1, pal.glowB[1]);
     ctx.fillStyle = glow2;
     ctx.fillRect(0, 0, W, H);
 
     // 装饰圆环
-    ctx.strokeStyle = 'rgba(148,163,184,0.10)';
+    ctx.strokeStyle = pal.ring;
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(W - 70, 70, 210, 0, Math.PI * 2);
@@ -3104,15 +3337,15 @@ ensureNotFinalized_fn = function() {
     const cardW = W - 280;
     const cardH = 300;
     roundRectPath(ctx, cardX, cardY, cardW, cardH, 28);
-    ctx.fillStyle = 'rgba(255,255,255,0.045)';
+    ctx.fillStyle = pal.cardFill;
     ctx.fill();
     ctx.lineWidth = 2;
-    ctx.strokeStyle = 'rgba(148,163,184,0.26)';
+    ctx.strokeStyle = pal.cardStroke;
     ctx.stroke();
 
-    // 左侧色条
+    // 左侧色条（强调色）
     roundRectPath(ctx, cardX + 44, cardY + 68, 8, cardH - 136, 4);
-    ctx.fillStyle = '#3b82f6';
+    ctx.fillStyle = pal.accent;
     ctx.fill();
 
     // 右侧播放徽标
@@ -3120,9 +3353,9 @@ ensureNotFinalized_fn = function() {
     const badgeY = cardY + cardH / 2;
     ctx.beginPath();
     ctx.arc(badgeX, badgeY, 44, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(59,130,246,0.18)';
+    ctx.fillStyle = pal.badgeFill;
     ctx.fill();
-    ctx.strokeStyle = 'rgba(147,197,253,0.55)';
+    ctx.strokeStyle = pal.badgeStroke;
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.beginPath();
@@ -3130,35 +3363,35 @@ ensureNotFinalized_fn = function() {
     ctx.lineTo(badgeX + 20, badgeY);
     ctx.lineTo(badgeX - 12, badgeY + 18);
     ctx.closePath();
-    ctx.fillStyle = '#e2e8f0';
+    ctx.fillStyle = pal.badgeGlyph;
     ctx.fill();
 
     const textX = cardX + 80;
     const maxTextW = (badgeX - 44 - 28) - textX;
 
-    // 眉标
+    // 眉标（强调色）
     ctx.font = '600 22px ' + CANVAS_FONT_STACK;
-    ctx.fillStyle = '#60a5fa';
+    ctx.fillStyle = pal.eyebrow;
     ctx.fillText(fitText(ctx, 'WAV → MP4 · 由 WAV 生成的画面', maxTextW), textX, cardY + 78);
 
     // 主标题：原文件名
     ctx.font = '700 50px ' + CANVAS_FONT_STACK;
-    ctx.fillStyle = '#f8fafc';
+    ctx.fillStyle = pal.title;
     ctx.fillText(fitText(ctx, String(meta.title || '未命名'), maxTextW), textX, cardY + 150);
 
     // 时长
     ctx.font = '600 28px ' + CANVAS_FONT_STACK;
-    ctx.fillStyle = '#cbd5e1';
+    ctx.fillStyle = pal.meta;
     ctx.fillText('时长 ' + meta.durationText + '  ·  ' + meta.sampleRate + ' Hz  ·  ' + meta.channels + ' 声道', textX, cardY + 212);
 
     // 规格
     ctx.font = '500 24px ' + CANVAS_FONT_STACK;
-    ctx.fillStyle = '#94a3b8';
+    ctx.fillStyle = pal.spec;
     ctx.fillText(VIDEO_W + '×' + VIDEO_H + ' · ' + VIDEO_FPS + 'fps', textX, cardY + 256);
 
     // 底部说明
     ctx.font = '500 20px ' + CANVAS_FONT_STACK;
-    ctx.fillStyle = '#64748b';
+    ctx.fillStyle = pal.foot;
     ctx.fillText(fitText(ctx, 'mp4-wav.html · 本地生成 · H.264 + AAC', W - 280), CARD_BAR.x, 640);
 
     // 底部进度槽（初始为空）
@@ -3168,14 +3401,16 @@ ensureNotFinalized_fn = function() {
   /**
    * 卡片模式下的底部进度条：每帧重绘（只用不透明颜色，重复绘制不会叠加变亮）。
    * 绘制区域位于卡片之外，所以不会破坏卡片本身。
+   * 颜色沿用建卡时的调色板快照（强调色恒为 #ff1904）。
    */
   function drawCardProgress(ctx, frac) {
     const f = clamp(frac, 0, 1);
-    ctx.fillStyle = '#0d1626';
+    const pal = cardPaletteByCtx.get(ctx) || currentCardPalette();
+    ctx.fillStyle = pal.barOuter;
     ctx.fillRect(CARD_BAR.x - 4, CARD_BAR.y - 4, CARD_BAR.w + 8, CARD_BAR.h + 8);
-    ctx.fillStyle = '#1e293b';
+    ctx.fillStyle = pal.barTrack;
     ctx.fillRect(CARD_BAR.x, CARD_BAR.y, CARD_BAR.w, CARD_BAR.h);
-    ctx.fillStyle = '#3b82f6';
+    ctx.fillStyle = pal.accent;
     ctx.fillRect(CARD_BAR.x, CARD_BAR.y, Math.max(2, Math.round(CARD_BAR.w * f)), CARD_BAR.h);
   }
 
@@ -3190,6 +3425,8 @@ ensureNotFinalized_fn = function() {
       drawImageCover(ctx, cover.source, cover.width, cover.height);
       return { canvas, ctx, animated: false };
     }
+    // 建卡时锁定当前主题的调色板（之后每帧重绘进度条一直用它）
+    cardPaletteByCtx.set(ctx, currentCardPalette());
     drawCard(ctx, meta);
     return { canvas, ctx, animated: true };
   }
@@ -3792,7 +4029,7 @@ ensureNotFinalized_fn = function() {
   }
 
   function setCoverInfoDefault() {
-    uiW2M.coverInfo.textContent = '未选择图片：将用程序生成的深色卡片作为画面。';
+    uiW2M.coverInfo.textContent = '未选择图片：将用程序生成的卡片（配色随当前主题）作为画面。';
   }
 
   function disposeCover() {
@@ -3947,15 +4184,61 @@ ensureNotFinalized_fn = function() {
   });
   // 也允许把图片直接拖到封面缩略图上
   const thumb = uiW2M.coverThumb;
-  thumb.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); thumb.style.borderColor = '#2563eb'; });
-  thumb.addEventListener('dragleave', () => { thumb.style.borderColor = ''; });
+  thumb.addEventListener('dragover', (e) => { e.preventDefault(); e.stopPropagation(); thumb.classList.add('is-over'); });
+  thumb.addEventListener('dragleave', () => { thumb.classList.remove('is-over'); });
   thumb.addEventListener('drop', (e) => {
     e.preventDefault();
     e.stopPropagation();
-    thumb.style.borderColor = '';
+    thumb.classList.remove('is-over');
     const files = e.dataTransfer && e.dataTransfer.files;
     if (files && files.length) onPickCover(files[0]);
   });
+
+  // ---- 主题切换（深色 / 浅色） ----
+  const themeToggle = $('theme-toggle');
+  const themeLabel = $('theme-label');
+  const themeMql = (typeof window.matchMedia === 'function') ? window.matchMedia('(prefers-color-scheme: light)') : null;
+
+  /** 系统当前偏好的主题（仅在用户没有手动保存时跟随） */
+  function systemTheme() {
+    return (themeMql && themeMql.matches) ? 'light' : 'dark';
+  }
+
+  /** 把主题同步到按钮 / 文案 / <meta name="color-scheme">（不写 localStorage） */
+  function syncThemeUi() {
+    const theme = getTheme();
+    if (themeLabel) themeLabel.textContent = theme === 'light' ? '浅色' : '深色';
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.setAttribute('content', theme === 'light' ? 'light' : 'dark');
+    if (themeToggle) {
+      const next = theme === 'light' ? '深色' : '浅色';
+      themeToggle.setAttribute('title', '当前：' + (theme === 'light' ? '浅色' : '深色') + '主题，点击切换到' + next + '主题');
+      themeToggle.setAttribute('aria-label', '当前为' + (theme === 'light' ? '浅色' : '深色') + '主题，点击切换到' + next + '主题');
+      themeToggle.setAttribute('data-current', theme);
+    }
+  }
+
+  /** 应用主题：theme = 'dark' | 'light'；persist 为 true 时写入 localStorage */
+  function applyTheme(theme, persist) {
+    const t = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    if (persist) writeStoredTheme(t);
+    syncThemeUi();
+  }
+
+  if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+      applyTheme(getTheme() === 'dark' ? 'light' : 'dark', true);
+    });
+  }
+  // 系统主题变化：仅在没有用户手动保存时跟随
+  if (themeMql) {
+    const onSystemThemeChange = () => {
+      if (readStoredTheme() === null) applyTheme(systemTheme(), false);
+    };
+    if (typeof themeMql.addEventListener === 'function') themeMql.addEventListener('change', onSystemThemeChange);
+    else if (typeof themeMql.addListener === 'function') themeMql.addListener(onSystemThemeChange);
+  }
 
   // ---- 能力横幅 ----
   const bannerEl = $('capBanner');
@@ -4000,6 +4283,8 @@ ensureNotFinalized_fn = function() {
 
   // ---- 初始化 ----
   function init() {
+    // 主题：<head> 里的内联脚本已把 data-theme 写到 <html>，这里只同步按钮 / 文案 / color-scheme meta
+    syncThemeUi();
     selectTab('m2w');
     disposeCover();
     applyBusy(uiM2W, stM2W);
