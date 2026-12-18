@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | `sprite2gif.html` | 精灵图（动作分解图）→ GIF 工具 | 站内提供在线版 |
 | `mp4-wav.html` | MP4 ⇄ WAV 互转（本地音视频小工具） | 站内提供在线版 |
+| `element_color_tuner.html` | 元素配色调试器（化学结构图调色） | 站内提供在线版 |
 | `periodic_table.py` | A3 元素周期表生成器（可打印） | 下载后本地运行 |
 | `folder_launcher.py` | 文件夹快捷启动器（Windows 小工具） | 下载后本地运行 |
 | `ocr-center/` | 书籍数字化工具集（PDF↔图片、OCR 转 Markdown） | 下载后本地运行 |
@@ -32,6 +33,15 @@
 - MP4 → WAV：可探测原始采样率，输出 48000 / 44100 Hz，16-bit PCM 或 32-bit float WAV
 - WAV → MP4：支持 PCM 8/16/24/32-bit、IEEE float 32/64-bit 与 WAVE_FORMAT_EXTENSIBLE；输出 1280×720 25fps H.264 + AAC-LC，可加封面图
 - 解码与编码使用浏览器原生 Web Audio / WebCodecs，封装使用内联的 mp4-muxer
+- 单文件、离线可用：用 Chrome / Edge 打开即可
+
+
+## element_color_tuner.html —— 元素配色调试器
+
+给化学结构式配图调色的单文件小工具：顶栏切换黑底（微室定稿色）/ 白底（RDKit 原色）两套模式，点元素卡片改颜色，内置颜色选择器（HEX / RGB / CMYK / HSV / HSL），7 张分子预览实时重算，可复制配色 JSON。
+
+- 黑底默认：O #ff1904、N #00a1ff、F #e0ff00、Cl #00ff00、Br #ff6e00、I #7000ff、S #ffd501、P #ff9a00
+- 白底默认：RDKit 原色；两套配色各自独立可调
 - 单文件、离线可用：用 Chrome / Edge 打开即可
 
 
