@@ -160,7 +160,7 @@
   <h2>说明</h2>
   <div class="note">
     · 源色来自 RDKit 默认原子配色：O 红、N 蓝、F 青、Cl 绿、Br 棕、I 紫、S 黄、P 橙；C、H 以及阳离子/金属（Na、K、Mg、Ca）源图为黑色，黑底版里转成白色 <code>#ffffff</code>（不单独调色）。<br>
-    · <b>黑底模式</b>默认配色 = 微室定稿（O #ff1904、N #00a1ff、F #e0ff00、Cl #00ff00、Br #ff6e00、I #7000ff、S #ffd501、P #ff9a00）；<b>白底模式</b>默认 = RDKit 原色。<br>
+    · <b>黑底模式</b>默认配色 = 微室定稿（O #ff1904、N #00a1ff、F #00ffe8、Cl #00ff00、Br #ff6700、I #7000ff、S #fff601、P #d8a800）；<b>白底模式</b>默认 = RDKit 原色。<br>
     · 抗锯齿边缘按「混入原色的比例 × 目标色」与底色（黑/白）混合，和转换规则一致。<br>
     · 点元素卡片切换正在编辑的元素；HEX 框可直接输入。
   </div>
@@ -183,7 +183,7 @@ const ELEMENTS = [
 // RDKit 实际渲染的整数源色（用于识别像素属于哪个元素），同时也是「白底模式」的默认色
 const SRC_COLORS = { O:[255,0,0], N:[0,0,255], F:[51,204,204], Cl:[0,205,0], S:[204,204,0], P:[255,128,0], Br:[128,76,25], I:[161,30,240] };
 const LIGHT_DEFAULT = { C:'#000000', H:'#000000', N:'#0000ff', O:'#ff0000', F:'#33cccc', Cl:'#00cd00', Br:'#804c19', I:'#a11ef0', S:'#cccc00', P:'#ff8000' };
-const DARK_DEFAULT  = { C:'#ffffff', H:'#ffffff', N:'#00a1ff', O:'#ff1904', F:'#e0ff00', Cl:'#00ff00', Br:'#ff6e00', I:'#7000ff', S:'#ffd501', P:'#ff9a00' };
+const DARK_DEFAULT  = { C:'#ffffff', H:'#ffffff', N:'#00a1ff', O:'#ff1904', F:'#00ffe8', Cl:'#00ff00', Br:'#ff6700', I:'#7000ff', S:'#fff601', P:'#d8a800' };
 const palettes = { dark: {...DARK_DEFAULT}, light: {...LIGHT_DEFAULT} };
 let mode = 'dark';
 const cur = () => palettes[mode];
