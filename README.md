@@ -8,7 +8,8 @@
 | --- | --- | --- |
 | `sprite2gif.html` | 精灵图（动作分解图）→ GIF 工具 | 站内提供在线版 |
 | `mp4-wav.html` | MP4 ⇄ WAV 互转（本地音视频小工具） | 站内提供在线版 |
-| `element_color_tuner.html` | 元素配色调试器（化学结构图调色） | 站内提供在线版 |
+| `organic_color_tuner.html` | 有机元素配色调试器（化学结构图调色） | 站内提供在线版 |
+| `inorganic_color_tuner.html` | 无机元素配色调试器（元素周期表 + 3D 晶体结构调色） | 站内提供在线版 |
 | `periodic_table.py` | A3 元素周期表生成器（可打印） | 下载后本地运行 |
 | `folder_launcher.py` | 文件夹快捷启动器（Windows 小工具） | 下载后本地运行 |
 | `ocr-center/` | 书籍数字化工具集（PDF↔图片、OCR 转 Markdown） | 下载后本地运行 |
@@ -36,12 +37,20 @@
 - 单文件、离线可用：用 Chrome / Edge 打开即可
 
 
-## element_color_tuner.html —— 元素配色调试器
+## organic_color_tuner.html —— 有机元素配色调试器
 
 给化学结构式配图调色的单文件小工具：顶栏切换黑底（微室定稿色）/ 白底（RDKit 原色）两套模式，点元素卡片改颜色，内置颜色选择器（HEX / RGB / CMYK / HSV / HSL），7 张分子预览实时重算，可复制配色 JSON。
 
 - 黑底默认：O #ff1904、N #00a1ff、F #e0ff00、Cl #00ff00、Br #ff6e00、I #7000ff、S #ffd501、P #ff9a00
 - 白底默认：RDKit 原色；两套配色各自独立可调
+- 单文件、离线可用：用 Chrome / Edge 打开即可
+
+
+## inorganic_color_tuner.html —— 无机元素配色调试器
+
+给无机晶体结构配图调色的单文件小工具（内联 3Dmol.js 与 CIF 结构数据）：118 格元素周期表（镧系/锕系另排、按类别区分纹理），点元素调色，内置 3D 晶体结构预览（可拖动旋转、球棍/空间填充/线框/晶胞框、自动旋转），黑底/白底双模式，改色实时重算，可复制配色 JSON。
+
+- 黑底默认：Jmol/CPK 常见色；白底默认：同色但 H 用灰色；两套配色独立可调
 - 单文件、离线可用：用 Chrome / Edge 打开即可
 
 
