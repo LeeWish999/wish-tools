@@ -7,6 +7,7 @@
 | 文件 | 是什么 | 在线使用 |
 | --- | --- | --- |
 | `sprite2gif.html` | 精灵图（动作分解图）→ GIF 工具 | 站内提供在线版 |
+| `namer.html` | 有机物命名助手（画结构 ⇄ 系统命名） | 站内提供在线版；名称→结构需在页内自填大模型 Key |
 | `mp4-wav.html` | MP4 ⇄ WAV 互转（本地音视频小工具） | 站内提供在线版 |
 | `organic_color_tuner.html` | 有机元素配色调试器（化学结构图调色） | 站内提供在线版 |
 | `inorganic_color_tuner.html` | 无机元素配色调试器（元素周期表 + 3D 晶体结构调色） | 站内提供在线版 |
@@ -53,6 +54,16 @@
 - 黑底默认：Jmol/CPK 常见色；白底默认：同色但 H 用灰色；两套配色独立可调
 - 单文件、离线可用：用 Chrome / Edge 打开即可
 
+
+## namer.html —— 有机物命名助手
+
+画有机结构 ↔ 系统命名互转（Reactio Draw 外壳单文件）：
+
+- 系统命名三版切换：英文 IUPAC（Octet Draw / OPSIN 回验）、旧版中文 1980、新版中文 2017
+- 名称 → 结构、立体化学 R/S、E/Z、费歇尔投影
+- 模型供应商：DeepSeek（默认）、OpenAI、Claude、自定义 OpenAI 兼容接口；Key 存在浏览器 localStorage，首次使用需自行填写
+- 黑底 / 白底双配色（可整体切换，也可分别调画布 / 侧栏 / 元素配色）
+- 单文件 HTML：用 Chrome / Edge 打开即可
 
 ## periodic_table.py —— A3 元素周期表生成器
 
