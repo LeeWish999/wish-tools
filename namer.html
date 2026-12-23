@@ -55,6 +55,12 @@ body.light .btn.primary{background:#fff0ee;color:#1b1b1b}
 .msg.warn{color:var(--sb-warn)}
 .stale{margin-top:8px;padding:6px 9px;border:1px solid #ff1904;border-radius:4px;font-size:12px;color:var(--sb-txt);background:rgba(255,25,4,.10);line-height:1.5}
 .stale::before{content:"⚠ ";color:#ff1904}
+.anbox{margin-top:8px;padding:8px 10px;border:1px solid var(--sb-cardb);border-radius:4px;background:var(--sb-key);font-size:12px;line-height:1.55}
+.anrow{display:flex;gap:8px;margin:3px 0}
+.ank{flex:0 0 70px;color:var(--sb-muted);font-size:11px;padding-top:2px}
+.anv{flex:1 1 auto;min-width:0;word-break:break-word}
+.anv a{color:var(--sb-txt);word-break:break-all}
+.anbox .sub{color:var(--sb-muted);font-size:11px}
 .msg.ok{color:var(--sb-note)}
 .mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all}
 .keyline{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:var(--sb-key);border:1px solid var(--sb-cardb);border-radius:4px;margin-bottom:8px}
@@ -153,9 +159,10 @@ body.light .btn.primary{background:#fff0ee;color:#1b1b1b}
     <div class="card" data-card="rev" data-state="open">
       <h2>名称 → 结构</h2>
       <div class="card-body">
-      <input id="revInput" type="text" placeholder="英文 IUPAC 名，或中文系统名（需 Key）" autocomplete="off" spellcheck="false">
+      <input id="revInput" type="text" placeholder="名称 / CAS 号 / 俗称，如 百草枯、666杀虫剂、1910-42-5" autocomplete="off" spellcheck="false">
       <button id="btnRev" class="btn primary block" disabled>生成结构</button>
       <div id="revMsg" class="msg"></div>
+      <div id="revAn" class="anbox" hidden></div>
       <div id="revOut" class="mono small"></div>
       </div>
     </div>
@@ -847,37 +854,190 @@ $('btnName').onclick = async function () {
   }
 };
 
-/* ---------- 名称 → 结构 ---------- */
+/* ---------- 名称 → 结构：AI「分析过滤」→ 规范名 → 画图 ---------- */
+var ANALYZE_SYS = [
+  '你是化学信息助手。用户会输入一个名称，可能是 CAS 号（如 1910-42-5）、俗称/商品名/农药代号（如“666杀虫剂”“百草枯”“闻到死”）、英文俗名、中文名或系统名。请先做“分析过滤”：弄清它指的是什么化合物，并整理成规范信息，供后面用 OPSIN / PubChem 画结构。',
+  '只输出一个 JSON 对象（不要 markdown、不要解释），字段如下：',
+  '{"kind":"cas | common | brand | systematic | unknown",',
+  ' "zh":"规范中文名",',
+  ' "en":"英文通用名（如 paraquat、lindane）",',
+  ' "iupac":"英文系统名（IUPAC，给 OPSIN 读取；没把握就留空）",',
+  ' "cas":"CAS 号（带连字符，如 1910-42-5）",',
+  ' "formula":"分子式（如 C12H14Cl2N2）",',
+  ' "smiles":"SMILES（有把握时给出，含立体化学）",',
+  ' "desc":"一句话说明它其实是什么（俗称要说明对应哪种物质；如：百草枯——联吡啶类除草剂，有效成分是 1,1′-二甲基-4,4′-联吡啶盐）",',
+  ' "sources":["参考网址（如 PubChem 页面）；没有就留空数组"]}',
+  '注意：俗称 / 农药代号可能有歧义（同一俗称在不同地区、不同年代可能指不同物质，或本身是误传）：请选最广为所指的那个物质，并在 desc 里说明；拿不准就写明存疑。',
+  '看不出是什么时 kind 填 "unknown"，其余留空。'
+].join('\n');
+
+var AN_KIND = { cas: 'CAS 号', common: '俗称 / 通用名', brand: '商品名 / 代号', systematic: '系统名', unknown: '没认出来' };
+
+function isHttpUrl(u) { return /^https?:\/\//i.test(String(u || '')); }
+function normFormula(f) { return String(f || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); }
+function mkEl(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null && txt !== '') e.textContent = txt; return e; }
+function mkLink(url) { var a = mkEl('a', '', url); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
+function anRow(box, k, v) {
+  var r = mkEl('div', 'anrow'); r.appendChild(mkEl('span', 'ank', k));
+  var c = mkEl('span', 'anv');
+  if (Array.isArray(v)) v.forEach(function (x) { c.appendChild(x); });
+  else if (typeof v === 'string') c.appendChild(document.createTextNode(v));
+  else if (v) c.appendChild(v);
+  r.appendChild(c); box.appendChild(r);
+}
+
+/* 程序查证：PubChem PUG REST（名称 / CAS → CID → 性质），记录实际请求的链接 */
+async function pubchemLookup(q) {
+  var out = { ok: false, tried: [] };
+  q = String(q || '').trim();
+  if (!q) return out;
+  var u1 = 'https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/' + encodeURIComponent(q) + '/cids/JSON';
+  out.tried.push(u1);
+  try {
+    var r = await fetch(u1);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    var j = await r.json();
+    var cid = ((j.IdentifierList || {}).CID || [])[0];
+    if (!cid) throw new Error('没有 CID');
+    out.cid = cid;
+    out.page = 'https://pubchem.ncbi.nlm.nih.gov/compound/' + cid;
+    var u2 = 'https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/' + cid + '/property/Title,IUPACName,MolecularFormula,IsomericSMILES,InChIKey/JSON';
+    out.tried.push(u2);
+    var r2 = await fetch(u2);
+    if (r2.ok) {
+      var j2 = await r2.json();
+      var p = (((j2.PropertyTable || {}).Properties) || [])[0] || {};
+      out.title = p.Title || ''; out.iupac = p.IUPACName || ''; out.formula = p.MolecularFormula || '';
+      out.smiles = p.IsomericSMILES || p.ConnectivitySMILES || p.SMILES || '';
+      out.inchiKey = p.InChIKey || '';
+    }
+    out.ok = true;
+  } catch (e) { out.err = String(e && e.message || e); }
+  return out;
+}
+
+async function analyzeText(text) {
+  var raw = await aiChat([{ role: 'system', content: ANALYZE_SYS }, { role: 'user', content: text }], 900);
+  var j;
+  try { j = parseJSONReply(raw); } catch (e) { throw new Error('AI 分析过滤返回无法解析为 JSON：' + String(raw).slice(0, 120)); }
+  var ai = {
+    kind: String(j.kind || 'unknown').trim().toLowerCase(),
+    zh: String(j.zh || '').trim(), en: String(j.en || '').trim(), iupac: String(j.iupac || '').trim(),
+    cas: String(j.cas || '').trim(), formula: String(j.formula || '').trim(), smiles: String(j.smiles || '').trim(),
+    desc: String(j.desc || '').trim(),
+    sources: Array.isArray(j.sources) ? j.sources.map(String).map(function (s) { return s.trim(); }).filter(isHttpUrl) : []
+  };
+  /* PubChem 查证：CAS、英文名、IUPAC 名、原输入（中文不试）都试；优先取分子式与 AI 说法一致的那条记录 */
+  var probes = [ai.cas, ai.en, ai.iupac, (/[\u4e00-\u9fff]/.test(text) ? '' : text)];
+  var oks = [], bad = null, seen = {};
+  for (var i = 0; i < probes.length; i++) {
+    var q = String(probes[i] || '').trim();
+    if (!q || seen[q.toLowerCase()]) continue;
+    seen[q.toLowerCase()] = 1;
+    var r = await pubchemLookup(q);
+    if (r.ok) { r.by = q; oks.push(r); }
+    else if (!bad) bad = r;
+  }
+  var look = null, wantF = normFormula(ai.formula);
+  if (wantF) { for (var k = 0; k < oks.length; k++) if (normFormula(oks[k].formula) === wantF) { look = oks[k]; break; } }
+  if (!look) look = oks[0] || bad;
+  return { ai: ai, look: look };
+}
+
+function renderAnalysis(an) {
+  var box = $('revAn');
+  box.innerHTML = ''; box.hidden = false;
+  var ai = an.ai || {}, look = an.look || null;
+  var idTxt = [ai.zh, ai.en].filter(Boolean).join(' / ');
+  anRow(box, '识别', (AN_KIND[ai.kind] || '类型：' + ai.kind) + (idTxt ? '：' + idTxt : ''));
+  if (ai.desc) anRow(box, '是什么', ai.desc);
+  var norm = [ai.iupac, ai.en, ai.cas ? ('CAS ' + ai.cas) : ''].filter(Boolean).join(' ｜ ');
+  if (norm) anRow(box, '规范名', norm);
+  var fAi = ai.formula || '', fPc = (look && look.ok) ? (look.formula || '') : '';
+  if (fAi || fPc) {
+    var ft = (fAi ? ('AI：' + fAi) : '') + (fPc ? ((fAi ? '；' : '') + 'PubChem：' + fPc) : '') + ((fAi && fPc && fAi !== fPc) ? '（有差异，可能是盐 / 离子形式不同）' : '');
+    anRow(box, '分子式', ft);
+  }
+  if (ai.sources.length) anRow(box, 'AI 给的来源', ai.sources.map(function (u, i) { return i ? [document.createTextNode('、'), mkLink(u)] : mkLink(u); }).reduce(function (a, b) { return a.concat(b); }, []));
+  else anRow(box, 'AI 给的来源', '（无）');
+  if (look && look.ok) {
+    var c = mkEl('span');
+    c.appendChild(mkLink(look.page));
+    c.appendChild(mkEl('span', 'sub', '（PubChem 按「' + look.by + '」查到 CID ' + look.cid + '）'));
+    if (look.tried && look.tried.length) {
+      c.appendChild(document.createElement('br'));
+      c.appendChild(mkEl('span', 'sub', '接口：'));
+      c.appendChild(mkLink(look.tried[0]));
+    }
+    anRow(box, '查证网址', c);
+  } else {
+    anRow(box, '查证网址', 'PubChem 没查到' + (look && look.err ? '（' + look.err + '）' : ''));
+  }
+}
+
 $('btnRev').onclick = async function () {
   var btn = this;
   if (btn.disabled) return;
   var text = $('revInput').value.trim();
-  var st = $('revMsg'), out = $('revOut');
+  var st = $('revMsg'), out = $('revOut'), anbox = $('revAn');
   if (!text) { setStatus(st, '请输入名称。', true); return; }
   btn.disabled = true;
+  anbox.hidden = true; anbox.innerHTML = ''; out.textContent = '';
   try {
     await waitEditor();
     var smiles = '', source = '', extra = '';
-    if (/[\u4e00-\u9fff]/.test(text)) {
-      if (!currentKey()) throw new Error('中文名需要先在「模型供应商」里保存 API Key。');
-      setStatus(st, '正在让 ' + ((curInfo() || {}).full || 'AI') + ' 把中文名转换成英文 IUPAC 名…');
-      var raw = await aiChat([{ role: 'system', content: TRANS_SYS }, { role: 'user', content: text }], 500);
-      var j;
-      try { j = parseJSONReply(raw); } catch (e) { throw new Error('AI 返回无法解析为 JSON：' + String(raw).slice(0, 120)); }
-      var enName = String(j.en || '').trim(), aiSmiles = String(j.smiles || '').trim();
-      if (!enName && !aiSmiles) throw new Error('AI 没有返回英文名或 SMILES。');
-      extra = enName ? ('英文名：' + enName + '\n') : '';
-      if (enName) {
-        try { var o = await rd('smilesFromName', { name: enName }); smiles = o.smiles; source = 'OPSIN（经英文名回验）'; }
-        catch (e) {
-          if (aiSmiles) { smiles = aiSmiles; source = 'AI 给出的 SMILES（OPSIN 未通过：' + e.message + '）'; }
-          else throw e;
+    if (currentKey()) {
+      var aiName = (curInfo() || {}).full || 'AI';
+      setStatus(st, '分析过滤中：让 ' + aiName + ' 识别输入并转成规范名…');
+      var an = null, anErr = '';
+      try { an = await analyzeText(text); renderAnalysis(an); } catch (e) { anErr = String(e && e.message || e); }
+      var ai = (an && an.ai) || {};
+      var look = (an && an.look && an.look.ok) ? an.look : null;
+      var targetFs = [];
+      if (ai.formula) targetFs.push(normFormula(ai.formula));
+      if (look && look.formula) targetFs.push(normFormula(look.formula));
+      var fOk = function (cf) { return !cf || !targetFs.length || targetFs.indexOf(cf) >= 0; };
+      var cands = [];
+      if (/^[\x20-\x7E]+$/.test(text)) cands.push({ label: '原输入', name: text });
+      if (ai.en) cands.push({ label: '英文名', name: ai.en });
+      if (ai.iupac) cands.push({ label: '英文系统名', name: ai.iupac });
+      if (ai.cas) cands.push({ label: 'CAS 号', name: ai.cas });
+      var tried = {}, first = null;
+      for (var i = 0; i < cands.length && !smiles; i++) {
+        var c = cands[i], key = c.name.toLowerCase();
+        if (tried[key]) continue; tried[key] = 1;
+        setStatus(st, '按' + c.label + '画图：用 OPSIN / 词典解析「' + c.name + '」…');
+        try {
+          var o = await rd('smilesFromName', { name: c.name });
+          var smi = o.smiles, lab = c.label + ' → ' + (o.source || 'OPSIN');
+          if (!first) first = { smiles: smi, source: lab, name: c.name };
+          var cf = '';
+          try { var cc = await rd('calc', { smiles: smi }); cf = normFormula(cc && cc.formula || ''); } catch (e) {}
+          if (!fOk(cf)) continue;   /* 分子式和 AI / 查证说的都对不上：跳过这个候选 */
+          smiles = smi; source = lab; extra = '规范名：' + c.name + '\n';
+        } catch (e) {}
+      }
+      if (!smiles && look && look.smiles) {
+        var pf = normFormula(look.formula || '');
+        if (fOk(pf)) {
+          smiles = look.smiles; source = 'PubChem 查证（按「' + look.by + '」查到 CID ' + look.cid + '）';
+          extra = '规范名：' + (ai.iupac || ai.en || look.title || '') + '\n';
         }
-      } else { smiles = aiSmiles; source = 'AI 给出的 SMILES'; }
+      }
+      if (!smiles && first) {
+        smiles = first.smiles; source = first.source + '（分子式与查证不一致，仅作参考）'; extra = '规范名：' + first.name + '\n';
+      }
+      if (!smiles && ai.smiles) { smiles = ai.smiles; source = 'AI 给出的 SMILES'; extra = '规范名：' + (ai.iupac || ai.en || '') + '\n'; }
+      if (!smiles) {
+        if (anErr) throw new Error('分析过滤失败：' + anErr);
+        throw new Error('分析过滤没能把它转成可画图的名称 / SMILES' + (ai.desc ? '：' + ai.desc : '') + '。可以换个写法再试。');
+      }
+    } else if (/[\u4e00-\u9fff]/.test(text)) {
+      throw new Error('中文名 / 俗称需要 AI 分析过滤：请先在「模型供应商」里保存 API Key。');
     } else {
-      setStatus(st, '用 OPSIN 解析英文名…');
+      setStatus(st, '无 API Key：跳过分析过滤，直接用 OPSIN / 词典解析…');
       var o2 = await rd('smilesFromName', { name: text });
-      smiles = o2.smiles; source = 'OPSIN';
+      smiles = o2.smiles; source = o2.source || 'OPSIN';
     }
     await rd('addSmiles', { smiles: smiles });
     await rd('action', { id: 'fit' });
@@ -8856,6 +9016,12 @@ function kdOf(st) {
       ]
     },
     {
+      k: 'prismane',
+      /* prismane: two triangles in perspective, as PubChem draws it */
+      e: [[0,1],[0,2],[0,3],[1,2],[1,4],[2,5],[3,4],[3,5],[4,5]],
+      xy: [[0.416,-1.028],[-0.417,-1.028],[0,-0.306],[0.416,0.306],[-0.417,0.306],[0,1.028]]
+    },
+    {
       k: 'b211',
       /* bicyclo[2.1.1]hexane, as chemists draw it */
       e: [[0,1],[1,2],[2,3],[0,4],[3,4],[3,5],[0,5]],
@@ -8906,7 +9072,7 @@ function kdOf(st) {
   const CAGE_FLAT = new Set(['norbornane', 'b321', 'b331']);
   /* skeletons that Clean Up turns back to the template's own orientation before snapping to the 30° steps (morphinans, drawn
      the one way catalogues and journals draw them) */
-  const CAGE_TURN = new Set(['epoxymorphinan', 'morphinan', 'adamantane', 'homoadamantane', 'b321', 'b211', 'b111', 'b110']);
+  const CAGE_TURN = new Set(['epoxymorphinan', 'morphinan', 'adamantane', 'homoadamantane', 'b321', 'b211', 'b111', 'b110', 'prismane']);
   /* find bridged ring systems that match a cage template; returns [{atoms:[graph idx], xy:[template xy in bond lengths]}] */
   /* a cage with no template (the iodolactone of norbornene-2-carboxylic acid, twistane…): its 3D shape from OpenChemLib,
      seen from the direction that draws it best — no bonds crossing, no atoms on top of each other, bonds as even in
