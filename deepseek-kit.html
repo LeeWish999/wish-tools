@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DeepSeek 工具箱</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23000'/%3E%3Cpath d='M8 24 L16 8 L24 24 Z' fill='none' stroke='%23ff1904' stroke-width='2.5'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#000;--card:#101010;--text:#fff;--muted:#a8a8a8;--line:#2e2e2e;--line2:#4d4d4d;--red:#ff1904;--radius:10px;--inbg:#0a0a0a;--err:#ff8c85}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+button,input,select,textarea{font:inherit;color:inherit}
+.shell{display:flex;min-height:100vh}
+.side{width:236px;flex:none;position:sticky;top:0;height:100vh;overflow-y:auto;padding:26px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:16px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;letter-spacing:.04em;padding-left:12px}
+.tri{width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:8px solid var(--red);flex:none}
+.sub{font-size:12px;color:var(--muted);padding-left:12px;margin-top:-10px}
+.nav{display:flex;flex-direction:column;gap:2px}
+.nav button{appearance:none;background:none;border:0;border-left:2px solid transparent;border-radius:0 6px 6px 0;text-align:left;padding:8px 12px;font-size:15px;color:#cfcfcf;cursor:pointer}
+.nav button:hover{background:#0a0a0a;border-left-color:var(--red);color:#fff}
+.nav button.on{background:#0a0a0a;border-left-color:var(--red);color:#fff}
+.sidecard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:flex;flex-direction:column;gap:8px}
+.ct{font-size:13px;font-weight:600}
+.krow{display:flex;gap:6px;align-items:center}
+.kstat{font-size:12px;color:var(--muted);word-break:break-all}
+.umin{font-size:12px;color:var(--muted);padding:0 12px}
+.main{flex:1;min-width:0;padding:30px 36px 60px;max-width:1100px;margin:0 auto}
+.panel{display:none}
+.panel.on{display:block}
+.ptitle{margin:0 0 6px;font-size:24px;letter-spacing:.03em}
+.ptitle::after{content:"";display:block;width:36px;border-bottom:2px solid var(--red);margin-top:6px}
+.pdesc{color:var(--muted);font-size:13.5px;margin:10px 0 16px}
+.limitnote{color:var(--muted);font-size:12.5px;margin:-8px 0 14px;line-height:1.6}
+.limitnote b{color:#d9d9d9;font-weight:600}
+.price{color:#fff;border:1px solid var(--line2);border-radius:999px;padding:0 8px;font-size:12px;margin-left:4px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card.drag{border-color:var(--red)}
+.field{display:flex;flex-direction:column;gap:4px;flex:1;min-width:0}
+.field label{font-size:12.5px;color:var(--muted)}
+.field.small{flex:0 0 150px}
+input[type=text],input[type=password],input[type=url],input[type=number],select,textarea{width:100%;background:var(--inbg);border:1px solid #333;border-radius:6px;padding:8px 10px;color:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:#777}
+textarea{resize:vertical;min-height:60px}
+input[type=checkbox]{accent-color:var(--red);width:15px;height:15px;margin:0}
+input[type=file]{width:100%;color:var(--muted);font-size:13px}
+input[type=file]::file-selector-button{background:#181818;border:1px solid #3a3a3a;border-radius:6px;color:#fff;padding:5px 10px;margin-right:10px;cursor:pointer;font:inherit;font-size:13px}
+.row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:10px}
+.row.between{justify-content:space-between;align-items:center}
+.row.end{justify-content:flex-end}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#d0d0d0;cursor:pointer;user-select:none;margin-top:8px}
+.chk.disabled{opacity:.45;cursor:not-allowed}
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#181818;border:1px solid #3a3a3a;border-radius:6px;padding:7px 14px;color:#fff;cursor:pointer;font-size:14px;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:#666;text-decoration:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:#fff;color:#000;border-color:#fff;font-weight:600}
+.btn.primary:hover{background:#e6e6e6}
+.btn.ghost{background:transparent}
+.btn.sm{padding:4px 9px;font-size:12.5px}
+.seg{display:inline-flex;border:1px solid #3a3a3a;border-radius:6px;overflow:hidden}
+.seg button{background:#111;border:0;color:var(--muted);padding:6px 12px;cursor:pointer;font-size:13px}
+.seg button+button{border-left:1px solid #3a3a3a}
+.seg button.on{color:#fff;background:#1c1c1c;box-shadow:inset 0 -2px 0 var(--red)}
+.msg{font-size:13.5px;margin:10px 0;color:var(--err);white-space:pre-wrap;word-break:break-word}
+.msg:empty{display:none}
+.msg.ok{color:#9fd39f}
+.hint{font-size:12.5px;color:var(--muted)}
+pre.out{background:#050505;border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;max-height:60vh;white-space:pre-wrap;word-break:break-word;font-family:ui-monospace,SFMono-Regular,Consolas,"Microsoft YaHei",monospace;font-size:13px;line-height:1.55;margin:10px 0 0}
+details.adv{margin-top:10px;font-size:13px}
+details.adv summary{cursor:pointer;color:var(--muted)}
+details.adv[open] summary{margin-bottom:8px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted);margin:4px 0 10px}
+.stats b{color:#fff}
+.res{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin-bottom:10px}
+.res:hover{border-color:var(--line2)}
+.res-h{display:flex;gap:8px;align-items:baseline}
+.res-idx{color:var(--muted);font-size:12px;flex:none}
+.res-t{font-size:15px;font-weight:600;word-break:break-word}
+.res-url{font-size:12px;color:var(--muted);word-break:break-all;margin:2px 0 0 18px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0 18px}
+.chip{font-size:11.5px;color:#bdbdbd;border:1px solid var(--line);border-radius:999px;padding:0 7px;background:#0a0a0a}
+.res-body{margin:8px 0 0 18px;font-size:13.5px;color:#d6d6d6;white-space:pre-wrap;word-break:break-word;max-height:230px;overflow:auto}
+.phead{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.phead b{font-size:14px}
+.crops{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:10px}
+.crop{margin:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#050505}
+.crop img{display:block;width:100%;height:auto;max-height:220px;object-fit:contain;background:#000}
+.crop figcaption{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 8px;font-size:11.5px;color:var(--muted)}
+.filecard{background:#0b0b0b;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0}
+.fh{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.fh .fname{font-weight:600;word-break:break-all}
+.fh .fsize{color:var(--muted);font-size:12px}
+.fh .fstat{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.fstat.ok{color:#9fd39f}
+.fstat.err{color:var(--err)}
+.pblock .phead{margin-top:10px}
+.utable{width:100%;border-collapse:collapse;font-size:13.5px}
+.utable th,.utable td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left}
+.utable th{color:var(--muted);font-weight:500;font-size:12.5px}
+.utable td:last-child,.utable th:last-child{text-align:right}
+.utable tr.total td{font-weight:700;border-bottom:0}
+.fhead .ftitle{font-size:16px;font-weight:700}
+@media (max-width:760px){
+  .shell{display:block}
+  .side{position:static;width:auto;height:auto;padding:14px 14px 10px;border-right:0;border-bottom:1px solid var(--line);gap:10px}
+  .brand{padding-left:0}
+  .sub{padding-left:0;margin-top:-8px}
+  .nav{flex-direction:row;overflow-x:auto;gap:2px}
+  .nav button{border-left:0;border-bottom:2px solid transparent;border-radius:6px 6px 0 0;padding:6px 12px;white-space:nowrap}
+  .nav button:hover{border-left-color:transparent;border-bottom-color:var(--red)}
+  .nav button.on{border-left-color:transparent;border-bottom-color:var(--red)}
+  .umin{padding:0}
+  .main{padding:18px 14px 46px}
+  .row{align-items:stretch}
+  .field.small{flex:1 1 100%}
+  .card{padding:13px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><span class="tri"></span>DeepSeek 工具箱</div>
+    <div class="sub">deepseek-kit · 网页直连版</div>
+    <nav class="nav" id="nav">
+      <button data-tab="search" class="on">搜索</button>
+      <button data-tab="fetch">抓取</button>
+      <button data-tab="ocr">OCR</button>
+      <button data-tab="asr">ASR</button>
+      <button data-tab="tts">TTS</button>
+      <button data-tab="usage">用量</button>
+    </nav>
+    <div class="sidecard">
+      <div class="ct">API Key</div>
+      <div class="krow">
+        <input id="keyInput" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false">
+        <button class="btn ghost sm" id="keyEye" type="button">显示</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="keyRemember" checked> 记住在这台设备</label>
+      <div class="krow">
+        <button class="btn sm" id="keySave" type="button">保存</button>
+        <button class="btn ghost sm" id="keyClear" type="button">清除</button>
+      </div>
+      <div class="kstat" id="keyStat">未填写 Key</div>
+    </div>
+    <div class="umin" id="uMini"></div>
+  </aside>
+
+  <main class="main">
+    <!-- 搜索 -->
+    <section class="panel on" id="p-search">
+      <h1 class="ptitle">搜索</h1>
+      <p class="pdesc">DeepSeek 自研搜索引擎，返回标题、链接、摘要、权威度与排序分。支持 site:、-site:、"精确短语"、-词、lang:zh,en、after:、before:。<span class="price">¥0.005 / 次</span></p>
+      <div class="card">
+        <div class="field">
+          <label for="sq">搜索词（1~10000 字符）</label>
+          <textarea id="sq" rows="2" placeholder='关键词，支持 site:example.com、"精确短语"、-排除词、lang:zh,en、after:2025'></textarea>
+        </div>
+        <div class="row">
+          <div class="field small">
+            <label for="scount">条数 (1~50)</label>
+            <input id="scount" type="number" min="1" max="50" value="10">
+          </div>
+          <label class="chk" style="margin-top:0"><input type="checkbox" id="scontent"> 附带网页正文（need_content）</label>
+        </div>
+        <details class="adv">
+          <summary>高级选项</summary>
+          <div class="field">
+            <label for="sori">ori_question（帮助理解意图的原始问题，可选）</label>
+            <input id="sori" type="text" placeholder="">
+          </div>
+        </details>
+        <div class="row end"><button class="btn primary" id="sbtn">搜索</button></div>
+      </div>
+      <div class="msg" id="smsg"></div>
+      <div id="sout"></div>
+    </section>
+
+    <!-- 抓取 -->
+    <section class="panel" id="p-fetch">
+      <h1 class="ptitle">抓取</h1>
+      <p class="pdesc">抓取网页，返回标题与 Markdown 正文；可多行批量（每行一个 URL）。<span class="price">¥0.005 / 次</span></p>
+      <div class="card">
+        <div class="field">
+          <label for="furl">网页地址（每行一个，可批量）</label>
+          <textarea id="furl" rows="3" placeholder="https://example.com/page&#10;https://another.example.com/"></textarea>
+        </div>
+        <div class="row end"><button class="btn primary" id="fbtn">抓取</button></div>
+      </div>
+      <div class="msg" id="fmsg"></div>
+      <div id="fout"></div>
+    </section>
+
+    <!-- OCR -->
+    <section class="panel" id="p-ocr">
+      <h1 class="ptitle">OCR</h1>
+      <p class="pdesc">识别 PDF / Word / PPT / 图片中的文字，可一次选多个文件批量处理；rich_layout_recognition 保留版面与图片坐标标记（图片可按坐标裁图）。<span class="price">¥1.5 / 1000 页</span></p>
+      <p class="limitnote"><b>API 上限（服务端强制，无法单请求突破）：</b>单文件 ≤100 MiB、≤1000 页、上传+识别总时长 180 秒、同账号最多 15 个并发。超大/超长文档需先用外部工具拆分；本页批量时按 3 个并发分文件处理。</p>
+      <div class="card" id="ocard">
+        <div class="field">
+          <label for="ofile">文件（可多选，单个 ≤100 MiB）</label>
+          <input type="file" id="ofile" multiple accept=".pdf,.doc,.docx,.ppt,.pptx,.png,.jpg,.jpeg,.webp,.gif,.bmp,.tif,.tiff">
+          <div class="hint" id="oinfo"></div>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="opurpose">模式</label>
+            <select id="opurpose">
+              <option value="text_recognition">text_recognition · 只取文字</option>
+              <option value="rich_layout_recognition">rich_layout_recognition · 保留版面与图片坐标</option>
+            </select>
+          </div>
+          <div class="field small">
+            <label for="opages">显示页码（可选）</label>
+            <input id="opages" type="text" placeholder="如 1-3,7">
+          </div>
+        </div>
+        <div class="hint" style="margin-top:4px">页码只控制显示哪几页；计费按整份文件页数。可把文件拖进本卡片。</div>
+        <label class="chk" id="osaveWrap"><input type="checkbox" id="osaveImg" disabled> rich 模式下：图片按坐标裁出</label>
+        <div class="row end"><button class="btn primary" id="obtn">批量识别</button></div>
+      </div>
+      <div class="msg" id="omsg"></div>
+      <div id="oqueue"></div>
+    </section>
+
+    <!-- ASR -->
+    <section class="panel" id="p-asr">
+      <h1 class="ptitle">ASR</h1>
+      <p class="pdesc">音频转写成文字，可多选批量。本页会先把每个文件解码成 16 kHz 单声道 PCM，按 ≤115 秒自动切片逐段识别后合并——<b>突破 API 的 8 MiB / 120 秒限制</b>，也支持 mp3 / m4a / flac 等浏览器能解码的格式。<span class="price">¥0.39 / 小时</span></p>
+      <p class="limitnote"><b>API 上限（服务端强制）：</b>单次 ≤8 MiB、≤120 秒、只收 16bit PCM WAV（8k/16k/22.05k/24k/32k/44.1k/48k）或 Ogg Opus、同账号 50 并发。切片后每片 16 kHz 16bit ≈ 3.7 MiB，满足限制；特别长的音频解码会占较多内存。</p>
+      <div class="card" id="acard">
+        <div class="field">
+          <label for="afile">音频文件（可多选）</label>
+          <input type="file" id="afile" multiple accept="audio/*,.wav,.ogg,.opus,.mp3,.m4a,.flac,.aac,.webm,.mp4">
+          <div class="hint" id="ainfo"></div>
+        </div>
+        <div class="hint" style="margin-top:4px">可把文件拖进本卡片。</div>
+        <div class="row end"><button class="btn primary" id="abtn">批量转写</button></div>
+      </div>
+      <div class="msg" id="amsg"></div>
+      <div id="aqueue"></div>
+    </section>
+
+    <!-- TTS -->
+    <section class="panel" id="p-tts">
+      <h1 class="ptitle">TTS</h1>
+      <p class="pdesc">文字合成语音（stella 女声 / tide 男声）。超过单次 10,000 计费字符时会自动按句子分段合成、再拼接成一个 wav——<b>突破 10,000 计费字符上限</b>。<span class="price">¥1.5 / 万字符（汉字算 2）</span></p>
+      <p class="limitnote"><b>API 上限（服务端强制）：</b>单次请求 ≤10,000 计费字符（汉字算 2）、请求体 ≤64 KiB、单次音频 ≤30 分钟、50 并发。分段后每段各发一次请求，最终合并输出 wav（24 kHz 16bit 单声道）。</p>
+      <div class="card">
+        <div class="field">
+          <label for="ttext">文本（可任意长，超过 10000 计费字符自动分段）</label>
+          <textarea id="ttext" rows="5" placeholder="要朗读的文本，支持普通话、粤语、英语、日语、韩语等"></textarea>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label>音色</label>
+            <div class="seg" id="tvoice">
+              <button type="button" data-v="stella" class="on">stella 女声</button>
+              <button type="button" data-v="tide">tide 男声</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>格式（单段时生效；分段合并固定输出 wav）</label>
+            <div class="seg" id="tfmt">
+              <button type="button" data-v="wav" class="on">wav</button>
+              <button type="button" data-v="pcm">pcm</button>
+            </div>
+          </div>
+        </div>
+        <label class="chk"><input type="checkbox" id="tfilter" checked> 朗读前去掉 Markdown 格式</label>
+        <div class="row between">
+          <span class="hint" id="tcount">计费字符 0 / 10000</span>
+          <button class="btn primary" id="tbtn">合成语音</button>
+        </div>
+        <div class="hint" id="tprog"></div>
+      </div>
+      <div class="msg" id="tmsg"></div>
+      <div id="tout"></div>
+    </section>
+
+    <!-- 用量 -->
+    <section class="panel" id="p-usage">
+      <h1 class="ptitle">用量</h1>
+      <p class="pdesc">只统计本页发出的成功请求，存在这台设备的浏览器里（localStorage）；单价与 deepseek-kit 的 server.py 一致，不含对话 token。</p>
+      <div class="card" id="uCard"></div>
+      <div class="row"><button class="btn ghost sm" id="ureset">清零</button></div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ================= 基础 ================= */
+const API_BASE = 'https://api.deepseek.com/v1/tools/';
+const LS_KEY = 'ws_dsk_key', LS_REM = 'ws_dsk_remember', LS_USAGE = 'ws_dsk_usage_v1', LS_TAB = 'ws_dsk_tab';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function fmtBytes(n){ if(n < 1024) return n + ' B'; if(n < 1048576) return (n/1024).toFixed(1) + ' KB'; return (n/1048576).toFixed(2) + ' MiB'; }
+function fmtY(v){ return '¥' + (Math.round(v*10000)/10000).toFixed(4); }
+function fmtSec(s){ s = Number(s)||0; return s >= 60 ? Math.floor(s/60) + ' 分 ' + (s%60).toFixed(1) + ' 秒' : s.toFixed(1) + ' 秒'; }
+function errText(e){ return (e && e.message) ? e.message : String(e); }
+function setMsg(el, text, ok){ el.textContent = text || ''; el.classList.toggle('ok', !!ok); }
+function safeHref(u){ try { const x = new URL(u, location.href); return (x.protocol === 'http:' || x.protocol === 'https:') ? x.href : '#'; } catch { return '#'; } }
+
+async function copyToClipboard(text){
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); return true; } } catch {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand('copy'); ta.remove(); return ok;
+  } catch { return false; }
+}
+function bindCopy(btn, getText){
+  btn.addEventListener('click', async () => {
+    const ok = await copyToClipboard(getText());
+    const old = btn.textContent;
+    btn.textContent = ok ? '已复制' : '复制失败';
+    setTimeout(() => { btn.textContent = old; }, 1200);
+  });
+}
+async function runPool(items, concurrency, worker){
+  let idx = 0;
+  const n = Math.min(Math.max(1, concurrency), items.length);
+  const runners = Array.from({ length: n }, async () => {
+    while (true){
+      const i = idx++;
+      if (i >= items.length) return;
+      await worker(items[i], i);
+    }
+  });
+  await Promise.all(runners);
+}
+function makeFileCard(container, name, extra){
+  const d = document.createElement('div'); d.className = 'filecard';
+  d.innerHTML = '<div class="fh"><span class="fname">' + h(name) + '</span>' +
+    (extra ? '<span class="fsize">' + h(extra) + '</span>' : '') +
+    '<span class="fstat">等待中</span></div><div class="fbody"></div>';
+  container.appendChild(d);
+  return { root: d, stat: $('.fstat', d), body: $('.fbody', d) };
+}
+
+/* ================= Key ================= */
+function getKey(){ return $('#keyInput').value.trim(); }
+function maskKey(k){ return k.length <= 8 ? (k ? k.slice(0,2) + '****' : '') : k.slice(0,3) + '****' + k.slice(-4); }
+function renderKeyStat(prefix){
+  const el = $('#keyStat'), k = getKey();
+  if (!k){ el.textContent = prefix || '未填写 Key'; return; }
+  let stored = false;
+  try { stored = localStorage.getItem(LS_KEY) === k; } catch {}
+  el.textContent = (prefix ? prefix + ' · ' : '') + maskKey(k) + (stored ? ' · 已存本机' : ' · 未保存');
+}
+function initKey(){
+  let saved = '';
+  try { saved = localStorage.getItem(LS_KEY) || ''; } catch {}
+  try { $('#keyRemember').checked = localStorage.getItem(LS_REM) !== '0'; } catch {}
+  if (saved && $('#keyRemember').checked) $('#keyInput').value = saved;
+  renderKeyStat();
+  $('#keyInput').addEventListener('input', () => {
+    const v = getKey();
+    try { if ($('#keyRemember').checked){ if (v) localStorage.setItem(LS_KEY, v); else localStorage.removeItem(LS_KEY); } } catch {}
+    renderKeyStat();
+  });
+  $('#keyRemember').addEventListener('change', () => {
+    const on = $('#keyRemember').checked;
+    try {
+      localStorage.setItem(LS_REM, on ? '1' : '0');
+      if (on){ if (getKey()) localStorage.setItem(LS_KEY, getKey()); }
+      else localStorage.removeItem(LS_KEY);
+    } catch {}
+    renderKeyStat();
+  });
+  $('#keyEye').addEventListener('click', () => {
+    const inp = $('#keyInput'), show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    $('#keyEye').textContent = show ? '隐藏' : '显示';
+  });
+  $('#keySave').addEventListener('click', () => {
+    const k = getKey();
+    if (!k){ renderKeyStat('请先填入 Key'); return; }
+    try {
+      if ($('#keyRemember').checked){ localStorage.setItem(LS_KEY, k); localStorage.setItem(LS_REM, '1'); renderKeyStat('已保存'); }
+      else { localStorage.removeItem(LS_KEY); renderKeyStat('已确认'); }
+    } catch { renderKeyStat('保存失败'); }
+  });
+  $('#keyClear').addEventListener('click', () => {
+    $('#keyInput').value = '';
+    try { localStorage.removeItem(LS_KEY); } catch {}
+    renderKeyStat('已清除');
+  });
+}
+
+/* ================= 用量 ================= */
+const U0 = { calls:0, ocr_pages:0, asr_seconds:0, tts_chars:0, search:0, fetch:0 };
+let usage = loadUsage();
+function loadUsage(){
+  try {
+    const j = JSON.parse(localStorage.getItem(LS_USAGE) || 'null');
+    if (j && typeof j === 'object') return Object.assign({}, U0, j);
+  } catch {}
+  return Object.assign({}, U0);
+}
+function usageCost(u){
+  return u.ocr_pages*1.5/1000 + u.asr_seconds*0.39/3600 + u.tts_chars*1.5/10000 + (u.search + u.fetch)*0.005;
+}
+function saveUsage(){ try { localStorage.setItem(LS_USAGE, JSON.stringify(usage)); } catch {} renderUsage(); }
+function addUsage(patch){ for (const k in patch) usage[k] = (Number(usage[k])||0) + patch[k]; saveUsage(); }
+function renderUsage(){
+  const cost = usageCost(usage);
+  const mini = $('#uMini');
+  if (mini) mini.textContent = '累计 ' + usage.calls + ' 次 · 约 ' + fmtY(cost);
+  const card = $('#uCard');
+  if (!card) return;
+  const rows = [
+    ['调用次数', usage.calls + ' 次', '—'],
+    ['OCR', usage.ocr_pages + ' 页', fmtY(usage.ocr_pages * 1.5 / 1000)],
+    ['ASR', fmtSec(usage.asr_seconds), fmtY(usage.asr_seconds * 0.39 / 3600)],
+    ['TTS', usage.tts_chars + ' 计费字符', fmtY(usage.tts_chars * 1.5 / 10000)],
+    ['搜索', usage.search + ' 次', fmtY(usage.search * 0.005)],
+    ['抓取', usage.fetch + ' 次', fmtY(usage.fetch * 0.005)],
+  ];
+  card.innerHTML = '<table class="utable"><thead><tr><th>项目</th><th>数量</th><th>估算</th></tr></thead><tbody>' +
+    rows.map(r => `<tr><td>${h(r[0])}</td><td>${h(r[1])}</td><td>${h(r[2])}</td></tr>`).join('') +
+    `<tr class="total"><td>合计</td><td></td><td>${h(fmtY(cost))}</td></tr></tbody></table>`;
+}
+function initUsage(){
+  $('#ureset').addEventListener('click', () => {
+    usage = Object.assign({}, U0);
+    saveUsage();
+  });
+  renderUsage();
+}
+
+/* ================= 选项卡 ================= */
+function initTabs(){
+  const tabs = $$('#nav button[data-tab]');
+  const names = tabs.map(b => b.dataset.tab);
+  function show(name, save){
+    if (!names.includes(name)) name = 'search';
+    tabs.forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+    $$('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + name));
+    if (save){ try { localStorage.setItem(LS_TAB, name); } catch {} }
+    window.scrollTo({ top: 0 });
+  }
+  tabs.forEach(b => b.addEventListener('click', () => show(b.dataset.tab, true)));
+  let last = '';
+  try { last = localStorage.getItem(LS_TAB) || ''; } catch {}
+  show(last && names.includes(last) ? last : 'search', false);
+}
+
+/* ================= 通用请求（429/5xx/网络错误自动重试） ================= */
+async function apiCallOnce(ep, opts){
+  const key = getKey();
+  if (!key){ const e = new Error('请先在左侧填写 API Key'); e.noRetry = true; throw e; }
+  const headers = { 'Authorization': 'Bearer ' + key };
+  let body;
+  if (opts.form){ body = opts.form; }
+  else { headers['Content-Type'] = 'application/json'; body = JSON.stringify(opts.json || {}); }
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 300000);
+  const t0 = performance.now();
+  let res;
+  try {
+    res = await fetch(API_BASE + ep, { method: 'POST', headers, body, signal: ctl.signal });
+  } catch (e) {
+    clearTimeout(timer);
+    const err = new Error(e && e.name === 'AbortError' ? '请求超时（300 秒）' : '网络错误：' + (e && e.message ? e.message : e));
+    err.network = true;
+    throw err;
+  }
+  clearTimeout(timer);
+  opts._ms = Math.round(performance.now() - t0);
+  if (!res.ok){
+    let detail = '';
+    try {
+      const t = await res.text();
+      try { const j = JSON.parse(t); detail = (j.error && j.error.message) || t.slice(0, 300); }
+      catch { detail = t.slice(0, 300); }
+    } catch {}
+    const err = new Error('HTTP ' + res.status + (detail ? '：' + detail : ''));
+    err.status = res.status;
+    throw err;
+  }
+  return res;
+}
+async function apiCall(ep, opts = {}){
+  const retries = opts.retries != null ? opts.retries : 2;
+  let lastErr;
+  for (let a = 0; a <= retries; a++){
+    try { return await apiCallOnce(ep, opts); }
+    catch (e) {
+      lastErr = e;
+      const st = e && e.status;
+      const retryable = !(e && e.noRetry) && ((e && e.network) || st === 429 || (st >= 500 && st <= 599));
+      if (!retryable || a === retries) break;
+      await sleep(1200 * (a + 1));
+    }
+  }
+  throw lastErr;
+}
+
+/* ================= 搜索 ================= */
+let lastSearch = null;
+function renderSearch(results, ms, costN){
+  const out = $('#sout');
+  const stats = document.createElement('div');
+  stats.className = 'stats';
+  stats.innerHTML = `<span>返回 <b>${results.length}</b> 条</span><span>约 ${h(fmtY(costN))}</span>` + (ms != null ? `<span>${(ms/1000).toFixed(1)} 秒</span>` : '');
+  if (lastSearch){
+    const cp = document.createElement('button');
+    cp.className = 'btn ghost sm'; cp.type = 'button'; cp.textContent = '复制 JSON';
+    bindCopy(cp, () => JSON.stringify(lastSearch, null, 1));
+    stats.appendChild(cp);
+  }
+  out.appendChild(stats);
+  results.forEach((it, i) => {
+    const d = document.createElement('div'); d.className = 'res';
+    const title = it.title || '(无标题)';
+    const url = it.url || '';
+    const bodyText = (it.content && String(it.content).trim()) ? it.content : (it.summary || it.snippet || '');
+    const chips = [];
+    if (it.site_name) chips.push(it.site_name);
+    if (it.date) chips.push(String(it.date).slice(0, 10));
+    if (it.authority != null) chips.push('权威 ' + it.authority + '/4');
+    if (it.rerank_score != null) chips.push('排序 ' + Number(it.rerank_score).toFixed(3));
+    d.innerHTML =
+      `<div class="res-h"><span class="res-idx">${i + 1}</span><a class="res-t" target="_blank" rel="noopener noreferrer" href="${h(safeHref(url))}">${h(title)}</a></div>` +
+      `<div class="res-url">${h(url)}</div>` +
+      (chips.length ? `<div class="chips">${chips.map(c => `<span class="chip">${h(c)}</span>`).join('')}</div>` : '') +
+      (bodyText ? `<div class="res-body">${h(bodyText)}</div>` : '');
+    out.appendChild(d);
+  });
+}
+async function doSearch(){
+  const q = $('#sq').value.trim();
+  const msg = $('#smsg'), out = $('#sout'), btn = $('#sbtn');
+  if (!q){ setMsg(msg, '请输入搜索词'); return; }
+  let count = parseInt($('#scount').value, 10);
+  if (!(count >= 1)) count = 10;
+  if (count > 50) count = 50;
+  $('#scount').value = count;
+  const payload = { query: q, count };
+  if ($('#scontent').checked) payload.need_content = true;
+  const oq = $('#sori').value.trim();
+  if (oq) payload.ori_question = oq;
+  btn.disabled = true; const old = btn.textContent; btn.textContent = '搜索中…';
+  setMsg(msg, ''); out.innerHTML = '';
+  try {
+    const opts = { json: payload };
+    const res = await apiCall('search', opts);
+    let j;
+    try { j = await res.json(); } catch { throw new Error('返回不是 JSON'); }
+    lastSearch = j;
+    const results = Array.isArray(j.results) ? j.results : [];
+    const billed = results.length > 0;
+    renderSearch(results, opts._ms, billed ? 0.005 : 0);
+    if (billed) addUsage({ calls:1, search:1 });
+    if (!billed) setMsg(msg, '没有搜到结果（按官方文档无结果不计费）', true);
+  } catch (e) { setMsg(msg, errText(e)); }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+
+/* ================= 抓取（多 URL 批量） ================= */
+let fetchRunning = false;
+async function doFetch(){
+  const urls = $('#furl').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const msg = $('#fmsg'), out = $('#fout'), btn = $('#fbtn');
+  if (!urls.length){ setMsg(msg, '请输入至少一个网页地址'); return; }
+  if (fetchRunning){ setMsg(msg, '上一批还在抓取中，请稍等'); return; }
+  fetchRunning = true;
+  btn.disabled = true; const old = btn.textContent; btn.textContent = '抓取中…';
+  setMsg(msg, ''); out.innerHTML = '';
+  let ok = 0, fail = 0;
+  try {
+    const cards = urls.map(u => makeFileCard(out, u, ''));
+    await runPool(urls.map((u, i) => ({ u, i })), 2, async ({ u, i }) => {
+      const card = cards[i];
+      let valid = false;
+      try { const x = new URL(u); valid = x.protocol === 'http:' || x.protocol === 'https:'; } catch {}
+      if (!valid){ card.stat.textContent = '跳过：不是 http(s) URL'; card.stat.className = 'fstat err'; fail++; return; }
+      card.stat.textContent = '抓取中…';
+      try {
+        const opts = { json: { url: u } };
+        const res = await apiCall('fetch', opts);
+        let j;
+        try { j = await res.json(); } catch { throw new Error('返回不是 JSON'); }
+        const content = j.content || '';
+        card.body.innerHTML =
+          `<div class="fhead"><div class="ftitle">${h(j.title || '(无标题)')}</div>` +
+          `<div class="hint">${content.length.toLocaleString()} 字符 · 约 ${h(fmtY(0.005))} · ${(opts._ms/1000).toFixed(1)} 秒</div></div>` +
+          `<div class="row" style="margin-top:8px">` +
+          `<button class="btn ghost sm" type="button" data-act="copy">复制 Markdown</button>` +
+          `<button class="btn ghost sm" type="button" data-act="dl">下载 .md</button>` +
+          `<button class="btn ghost sm" type="button" data-act="json">复制 JSON</button></div>` +
+          `<pre class="out">${h(content)}</pre>`;
+        bindCopy($('[data-act="copy"]', card.body), () => content);
+        bindCopy($('[data-act="json"]', card.body), () => JSON.stringify(j, null, 1));
+        $('[data-act="dl"]', card.body).addEventListener('click', () => {
+          const blob = new Blob([content], { type: 'text/markdown;charset=utf-8' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = ((j.title || 'page').replace(/[\\/:*?"<>|]+/g, '_').trim().slice(0, 60) || 'page') + '.md';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        });
+        card.stat.textContent = '完成 · ' + fmtY(0.005);
+        card.stat.className = 'fstat ok';
+        addUsage({ calls:1, fetch:1 });
+        ok++;
+      } catch (e) {
+        card.stat.textContent = '失败';
+        card.stat.className = 'fstat err';
+        const d = document.createElement('div'); d.className = 'msg'; d.textContent = errText(e);
+        card.body.appendChild(d);
+        fail++;
+      }
+    });
+    setMsg(msg, '完成：' + ok + ' 个成功' + (fail ? '，' + fail + ' 个失败' : ''), fail === 0);
+  } finally {
+    fetchRunning = false; btn.disabled = false; btn.textContent = old;
+  }
+}
+
+/* ================= OCR（多文件批量） ================= */
+const IMG_EXT = /\.(png|jpe?g|webp|gif|bmp|tiff?)$/i;
+const BOX_RE = /<[|｜]ref[|｜]>([\s\S]*?)<[|｜]\/ref[|｜]><[|｜]box[|｜]>\[\[(\d+),\s*(\d+),\s*(\d+),\s*(\d+)\]\]<[|｜]\/box[|｜]>/g;
+function parsePages(spec, total){
+  const all = Array.from({length: total}, (_, i) => i);
+  if (!spec || !spec.trim()) return all;
+  const set = new Set();
+  String(spec).replace(/，/g, ',').split(',').forEach(part => {
+    part = part.trim(); if (!part) return;
+    const m = part.match(/^(\d+)\s*-\s*(\d+)$/);
+    if (m){
+      let a = +m[1], b = +m[2];
+      if (a > b) [a, b] = [b, a];
+      for (let i = a; i <= b; i++) set.add(i - 1);
+    } else if (/^\d+$/.test(part)) set.add(+part - 1);
+  });
+  const picked = Array.from(set).filter(i => i >= 0 && i < total).sort((a, b) => a - b);
+  return picked.length ? picked : all;
+}
+function ocrSync(){
+  const files = Array.from($('#ofile').files || []);
+  const rich = $('#opurpose').value === 'rich_layout_recognition';
+  $('#osaveImg').disabled = !rich;
+  if (!rich) $('#osaveImg').checked = false;
+  $('#osaveWrap').classList.toggle('disabled', !rich);
+  $('#oinfo').textContent = files.length
+    ? ('已选 ' + files.length + ' 个文件：' + files.map(f => f.name + '（' + fmtBytes(f.size) + '）').join('、')).slice(0, 400)
+    : '';
+  if (files.some(f => f.size > 100 * 1024 * 1024)) setMsg($('#omsg'), '有文件超过 100 MiB 上限（API 会返回 413）');
+}
+function loadImage(src){
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('图片加载失败'));
+    img.src = src;
+  });
+}
+async function cropRegions(file, text){
+  const url = URL.createObjectURL(file);
+  let img;
+  try { img = await loadImage(url); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  const W = img.naturalWidth, H = img.naturalHeight;
+  const out = [];
+  const re = new RegExp(BOX_RE.source, 'g');
+  let m;
+  while ((m = re.exec(text))){
+    const tag = m[1].trim().toLowerCase();
+    if (/caption|footnote|legend/.test(tag)) continue;
+    if (!/image|chart|figure|picture|diagram|photo/.test(tag)) continue;
+    const x1 = +m[2], y1 = +m[3], x2 = +m[4], y2 = +m[5];
+    const bx = Math.round(x1 * W / 1000), by = Math.round(y1 * H / 1000);
+    const bw = Math.round(x2 * W / 1000) - bx, bh = Math.round(y2 * H / 1000) - by;
+    if (bw < 8 || bh < 8) continue;
+    const c = document.createElement('canvas');
+    c.width = bw; c.height = bh;
+    c.getContext('2d').drawImage(img, bx, by, bw, bh, 0, 0, bw, bh);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.9));
+    if (!blob) continue;
+    out.push({ tag: m[1].trim(), url: URL.createObjectURL(blob), w: bw, h: bh, index: out.length + 1 });
+  }
+  return out;
+}
+async function ocrOneFile(file, purpose, spec, crop, card){
+  let j = null, picked = [], pages = [], total = 0, ms = null;
+  for (let attempt = 1; attempt <= 2; attempt++){
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('purpose', purpose);
+    const opts = { form: fd };
+    const res = await apiCall('ocr', opts);
+    ms = opts._ms;
+    try { j = await res.json(); } catch { throw new Error('返回不是 JSON'); }
+    pages = Array.isArray(j.pages) ? j.pages : [];
+    total = j.page_count || pages.length;
+    picked = parsePages(spec, pages.length || total);
+    if (picked.some(i => pages[i] && String(pages[i].text || '').trim())) break;
+  }
+  if (!pages.length) throw new Error('返回里没有 pages：' + JSON.stringify(j).slice(0, 200));
+  if (!picked.some(i => pages[i] && String(pages[i].text || '').trim()))
+    throw new Error('OCR 两次都只返回空文本（page_count=' + total + ', finish_reason=' +
+      JSON.stringify(pages.map(p => p.finish_reason || null)) + '），可稍后重试或换 text_recognition 模式');
+
+  const body = card.body;
+  const allText = picked.map(i => '--- 第 ' + (i + 1) + ' 页 ---\n' + (pages[i].text || '')).join('\n\n');
+  const stats = document.createElement('div');
+  stats.className = 'stats';
+  stats.innerHTML = `<span>共 <b>${total}</b> 页 · 显示 ${picked.length} 页</span><span>约 ${h(fmtY(pages.length * 1.5 / 1000))}</span>` +
+    (ms != null ? `<span>${(ms/1000).toFixed(1)} 秒</span>` : '');
+  const cp = document.createElement('button');
+  cp.className = 'btn ghost sm'; cp.type = 'button'; cp.textContent = '复制全部文字';
+  bindCopy(cp, () => allText);
+  stats.appendChild(cp);
+  body.appendChild(stats);
+  picked.forEach(i => {
+    const p = pages[i] || {};
+    const txt = p.text || '';
+    const blk = document.createElement('div'); blk.className = 'pblock';
+    blk.innerHTML = `<div class="phead"><b>第 ${i + 1} 页</b><span class="hint">${txt.length} 字符` +
+      (p.finish_reason ? ' · ' + h(p.finish_reason) : '') + `</span></div>` +
+      `<pre class="out">${h(txt || '（本页无文字）')}</pre>`;
+    body.appendChild(blk);
+  });
+  if (crop && purpose === 'rich_layout_recognition' && IMG_EXT.test(file.name)){
+    const textAll = picked.map(i => (pages[i] && pages[i].text) || '').join('\n');
+    let crops = [];
+    try { crops = await cropRegions(file, textAll); }
+    catch (e){ setMsg($('#omsg'), file.name + ' 裁图失败：' + errText(e)); }
+    if (crops.length){
+      const blk = document.createElement('div'); blk.className = 'pblock';
+      blk.innerHTML = `<div class="phead"><b>按坐标裁出 ${crops.length} 张图</b></div><div class="crops"></div>`;
+      const grid = $('.crops', blk);
+      crops.forEach((c, k) => {
+        const fig = document.createElement('figure'); fig.className = 'crop';
+        fig.innerHTML = `<img src="${c.url}" alt=""><figcaption><span>图 ${k + 1} · ${h(c.tag)} · ${c.w}×${c.h}</span>` +
+          `<a class="btn ghost sm" download="crop_${k + 1}.jpg" href="${c.url}">下载</a></figcaption>`;
+        grid.appendChild(fig);
+      });
+      body.appendChild(blk);
+    }
+  }
+  addUsage({ calls:1, ocr_pages: pages.length });
+  return '完成 · ' + total + ' 页 · ' + fmtY(pages.length * 1.5 / 1000);
+}
+let ocrRunning = false;
+async function doOcr(){
+  const files = Array.from($('#ofile').files || []);
+  const msg = $('#omsg'), queue = $('#oqueue'), btn = $('#obtn');
+  if (!files.length){ setMsg(msg, '请先选择文件（可多选）'); return; }
+  if (ocrRunning){ setMsg(msg, '上一批还在识别中，请稍等'); return; }
+  const purpose = $('#opurpose').value;
+  const spec = $('#opages').value.trim();
+  const crop = $('#osaveImg').checked;
+  ocrRunning = true;
+  btn.disabled = true; const old = btn.textContent; btn.textContent = '识别中…';
+  setMsg(msg, ''); queue.innerHTML = '';
+  let ok = 0, fail = 0;
+  const cards = files.map(f => makeFileCard(queue, f.name, fmtBytes(f.size)));
+  try {
+    await runPool(files.map((f, i) => ({ f, i })), 3, async ({ f, i }) => {
+      const card = cards[i];
+      if (f.size > 100 * 1024 * 1024){
+        card.stat.textContent = '跳过：超过 100 MiB（API 会 413）';
+        card.stat.className = 'fstat err'; fail++; return;
+      }
+      card.stat.textContent = '识别中…';
+      try {
+        const st = await ocrOneFile(f, purpose, spec, crop, card);
+        card.stat.textContent = st; card.stat.className = 'fstat ok'; ok++;
+      } catch (e) {
+        card.stat.textContent = '失败'; card.stat.className = 'fstat err';
+        const d = document.createElement('div'); d.className = 'msg'; d.textContent = errText(e);
+        card.body.appendChild(d);
+        fail++;
+      }
+    });
+    setMsg(msg, '完成：' + ok + ' 个成功' + (fail ? '，' + fail + ' 个失败' : ''), fail === 0);
+  } finally { ocrRunning = false; btn.disabled = false; btn.textContent = old; }
+}
+
+/* ================= ASR（多文件 + 解码→16k 单声道→切片突破 8MiB/120s） ================= */
+function pcmToInt16Wav(pcm, rate){
+  const len = pcm.length * 2;
+  const ab = new ArrayBuffer(44 + len);
+  const dv = new DataView(ab);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); dv.setUint32(4, 36 + len, true); w(8, 'WAVE'); w(12, 'fmt ');
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true);
+  dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+  w(36, 'data'); dv.setUint32(40, len, true);
+  new Int16Array(ab, 44).set(pcm);
+  return new Blob([ab], { type: 'audio/wav' });
+}
+async function decodeAudioToMono16k(file){
+  const arrayBuf = await file.arrayBuffer();
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AC({ sampleRate: 16000 });
+  let audioBuf;
+  try { audioBuf = await ctx.decodeAudioData(arrayBuf); }
+  finally { try { ctx.close(); } catch {} }
+  const data = audioBuf.getChannelData(0);   // 左声道（API 双声道只认左声道）
+  const len = audioBuf.length;
+  const pcm = new Int16Array(len);
+  for (let i = 0; i < len; i++){
+    let s = data[i];
+    if (s > 1) s = 1; else if (s < -1) s = -1;
+    pcm[i] = s < 0 ? Math.round(s * 32768) : Math.round(s * 32767);
+  }
+  return { pcm, rate: audioBuf.sampleRate, duration: len / audioBuf.sampleRate };
+}
+function splitPcmChunks(pcm, rate, maxSec){
+  const maxSamples = Math.floor(maxSec * rate);
+  const chunks = [];
+  let start = 0;
+  while (start < pcm.length){
+    let end = Math.min(pcm.length, start + maxSamples);
+    if (end < pcm.length){
+      // 在最后 2 秒里找最安静的 20ms 窗口作为切点，减少切断字词
+      const win = Math.floor(rate * 0.02);
+      const from = Math.max(start + win, end - Math.floor(rate * 2));
+      let best = end, bestE = Infinity;
+      for (let p = from; p + win <= end; p += win){
+        let e = 0;
+        for (let i = p; i < p + win; i++) e += Math.abs(pcm[i]);
+        if (e < bestE){ bestE = e; best = p + (win >> 1); }
+      }
+      if (best > start + win) end = best;
+    }
+    chunks.push(pcm.subarray(start, end));
+    start = end;
+  }
+  return chunks;
+}
+function joinAsrTexts(parts){
+  let out = '';
+  for (let t of parts){
+    t = String(t || '').trim();
+    if (!t) continue;
+    if (!out){ out = t; continue; }
+    const a = out[out.length - 1], b = t[0];
+    out += (/[A-Za-z0-9]/.test(a) && /[A-Za-z0-9]/.test(b)) ? ' ' + t : t;
+  }
+  return out;
+}
+function asrSync(){
+  const files = Array.from($('#afile').files || []);
+  $('#ainfo').textContent = files.length
+    ? ('已选 ' + files.length + ' 个文件：' + files.map(f => f.name + '（' + fmtBytes(f.size) + '）').join('、')).slice(0, 400)
+    : '';
+  setMsg($('#amsg'), '');
+}
+let asrRunning = false;
+async function doAsr(){
+  const files = Array.from($('#afile').files || []);
+  const msg = $('#amsg'), queue = $('#aqueue'), btn = $('#abtn');
+  if (!files.length){ setMsg(msg, '请先选择音频文件（可多选）'); return; }
+  if (asrRunning){ setMsg(msg, '上一批还在转写中，请稍等'); return; }
+  const maxSec = Math.min(120, Math.max(1, Number(window.__ASR_CHUNK_SEC__) || 115));
+  asrRunning = true;
+  btn.disabled = true; const old = btn.textContent; btn.textContent = '转写中…';
+  setMsg(msg, ''); queue.innerHTML = '';
+  let ok = 0, fail = 0;
+  const cards = files.map(f => makeFileCard(queue, f.name, fmtBytes(f.size)));
+  try {
+    await runPool(files.map((f, i) => ({ f, i })), 2, async ({ f, i }) => {
+      const card = cards[i];
+      card.stat.textContent = '解码中…';
+      try {
+        const dec = await decodeAudioToMono16k(f);
+        const chunks = splitPcmChunks(dec.pcm, dec.rate, maxSec);
+        let totalMs = 0;
+        const texts = [];
+        for (let k = 0; k < chunks.length; k++){
+          card.stat.textContent = '识别中 ' + (k + 1) + '/' + chunks.length + '…';
+          const wav = pcmToInt16Wav(chunks[k], dec.rate);
+          const fd = new FormData();
+          fd.append('file', wav, 'part_' + (k + 1) + '.wav');
+          const res = await apiCall('asr', { form: fd });
+          let j;
+          try { j = await res.json(); } catch { throw new Error('返回不是 JSON'); }
+          totalMs += Number(j.duration_ms) || 0;
+          texts.push(j.text || '');
+          addUsage({ calls:1, asr_seconds: (Number(j.duration_ms) || 0) / 1000 });
+        }
+        const secs = totalMs / 1000;
+        const text = joinAsrTexts(texts);
+        const stats = document.createElement('div'); stats.className = 'stats';
+        stats.innerHTML = `<span>音频 <b>${secs.toFixed(1)}</b> 秒 · ${chunks.length} 段</span><span>约 ${h(fmtY(secs * 0.39 / 3600))}</span>`;
+        const cp = document.createElement('button');
+        cp.type = 'button'; cp.className = 'btn ghost sm'; cp.textContent = '复制文字';
+        bindCopy(cp, () => text);
+        stats.appendChild(cp);
+        card.body.appendChild(stats);
+        const pre = document.createElement('pre'); pre.className = 'out';
+        pre.textContent = text || '（没有识别到文字）';
+        card.body.appendChild(pre);
+        card.stat.textContent = '完成 · ' + secs.toFixed(1) + ' 秒 · ' + chunks.length + ' 段';
+        card.stat.className = 'fstat ok';
+        ok++;
+      } catch (e) {
+        card.stat.textContent = '失败'; card.stat.className = 'fstat err';
+        const d = document.createElement('div'); d.className = 'msg'; d.textContent = errText(e);
+        card.body.appendChild(d);
+        fail++;
+      }
+    });
+    setMsg(msg, '完成：' + ok + ' 个成功' + (fail ? '，' + fail + ' 个失败' : ''), fail === 0);
+  } finally { asrRunning = false; btn.disabled = false; btn.textContent = old; }
+}
+
+/* ================= TTS（超长自动分段合成 + 合并） ================= */
+function segVal(id){
+  const b = document.querySelector('#' + id + ' button.on');
+  return b ? b.dataset.v : '';
+}
+function initSeg(id, onChange){
+  const el = $('#' + id);
+  el.addEventListener('click', e => {
+    const b = e.target.closest('button[data-v]');
+    if (!b) return;
+    $$('button', el).forEach(x => x.classList.toggle('on', x === b));
+    if (onChange) onChange(b.dataset.v);
+  });
+}
+function billingLen(s){ let n = 0; for (const ch of s) n += ch.codePointAt(0) > 127 ? 2 : 1; return n; }
+function splitTtsText(text, limit){
+  limit = limit || 10000;
+  if (billingLen(text) <= limit) return [text];
+  const units = [];
+  let cur = '';
+  for (const ch of text){
+    cur += ch;
+    if ('。！？；，、!?;,\n'.includes(ch)){ units.push(cur); cur = ''; }
+  }
+  if (cur) units.push(cur);
+  const chunks = [], flush = () => { if (buf) { chunks.push(buf); buf = ''; } };
+  let buf = '';
+  for (const u of units){
+    if (billingLen(u) > limit){
+      flush();
+      let piece = '';
+      for (const ch of u){
+        if (billingLen(piece + ch) > limit){ chunks.push(piece); piece = ''; }
+        piece += ch;
+      }
+      buf = piece;
+      continue;
+    }
+    if (billingLen(buf + u) > limit) flush();
+    buf += u;
+  }
+  flush();
+  return chunks.filter(c => c.trim());
+}
+function ttsCount(){
+  const t = $('#ttext').value;
+  const limit = window.__TTS_CHUNK_LIMIT__ || 10000;
+  const n = billingLen(t);
+  const el = $('#tcount');
+  if (n <= limit){ el.textContent = '计费字符 ' + n + ' / ' + limit; }
+  else if (t.trim()){ el.textContent = '计费字符 ' + n + '（超过单次上限 ' + limit + '，将自动分 ' + splitTtsText(t, limit).length + ' 段合成并合并）'; }
+  else { el.textContent = '计费字符 0 / ' + limit; }
+  return n;
+}
+function joinPcmToWav(bufs, rate){
+  let total = 0;
+  for (const b of bufs) total += b.byteLength;
+  const ab = new ArrayBuffer(44 + total);
+  const dv = new DataView(ab);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); dv.setUint32(4, 36 + total, true); w(8, 'WAVE'); w(12, 'fmt ');
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true);
+  dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+  w(36, 'data'); dv.setUint32(40, total, true);
+  const u8 = new Uint8Array(ab, 44);
+  let off = 0;
+  for (const b of bufs){ u8.set(new Uint8Array(b), off); off += b.byteLength; }
+  return ab;
+}
+function pcmToWav(pcm, rate){ return joinPcmToWav([pcm], rate); }
+function ttsStamp(){
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return '' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+}
+let ttsRunning = false;
+async function doTts(){
+  const text = $('#ttext').value;
+  const n = billingLen(text);
+  const msg = $('#tmsg'), out = $('#tout'), btn = $('#tbtn'), prog = $('#tprog');
+  if (!text.trim()){ setMsg(msg, '请输入要朗读的文本'); return; }
+  if (ttsRunning){ setMsg(msg, '上一段还在合成中，请稍等'); return; }
+  const limit = window.__TTS_CHUNK_LIMIT__ || 10000;
+  const chunks = splitTtsText(text, limit);
+  const voice = segVal('tvoice'), fmt = segVal('tfmt');
+  const filter = $('#tfilter').checked;
+  ttsRunning = true;
+  btn.disabled = true; const old = btn.textContent; btn.textContent = '合成中…';
+  setMsg(msg, ''); out.innerHTML = ''; prog.textContent = '';
+  try {
+    const t0 = performance.now();
+    let wavBuf, usedPcm = fmt === 'pcm';
+    if (chunks.length === 1){
+      const payload = { text: chunks[0], voice_id: voice, format: fmt };
+      if (!filter) payload.filter_markdown = false;
+      const res = await apiCall('tts', { json: payload });
+      const ct = (res.headers.get('content-type') || '').toLowerCase();
+      if (ct.includes('json')){ const t = await res.text(); throw new Error('TTS 返回：' + t.slice(0, 300)); }
+      let buf = await res.arrayBuffer();
+      if (!buf.byteLength) throw new Error('返回了空音频');
+      if (fmt === 'pcm') buf = pcmToWav(buf, 24000);
+      wavBuf = buf;
+    } else {
+      const bufs = new Array(chunks.length);
+      let done = 0;
+      prog.textContent = '分段合成 0/' + chunks.length + '…';
+      await runPool(chunks.map((c, i) => ({ c, i })), 2, async ({ c, i }) => {
+        const payload = { text: c, voice_id: voice, format: 'pcm' };
+        if (!filter) payload.filter_markdown = false;
+        const res = await apiCall('tts', { json: payload });
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        if (ct.includes('json')){ const t = await res.text(); throw new Error('第 ' + (i + 1) + ' 段返回：' + t.slice(0, 300)); }
+        const buf = await res.arrayBuffer();
+        if (!buf.byteLength) throw new Error('第 ' + (i + 1) + ' 段返回了空音频');
+        bufs[i] = buf; done++;
+        prog.textContent = '分段合成 ' + done + '/' + chunks.length + '…';
+      });
+      wavBuf = joinPcmToWav(bufs, 24000);
+      usedPcm = true;
+    }
+    prog.textContent = '';
+    const blob = new Blob([wavBuf], { type: 'audio/wav' });
+    const url = URL.createObjectURL(blob);
+    const name = 'tts_' + ttsStamp() + (chunks.length > 1 ? '_' + chunks.length + 'seg' : (usedPcm ? '_pcm' : '')) + '.wav';
+    const el = (performance.now() - t0) / 1000;
+    const card = document.createElement('div'); card.className = 'card';
+    card.innerHTML = `<div class="phead"><b>TTS 完成</b><span class="hint">${h(voice)} · ${chunks.length > 1 ? chunks.length + ' 段合并 → wav' : (usedPcm ? 'pcm→wav' : 'wav')} · ${fmtBytes(blob.size)} · 计费 ${n} 字符 · 约 ${h(fmtY(n * 1.5 / 10000))} · 用时 ${el.toFixed(1)} 秒</span></div>` +
+      `<audio controls src="${url}" style="width:100%;margin:10px 0 4px"></audio>` +
+      `<div class="row"><a class="btn ghost sm" download="${name}" href="${url}">下载 ${name}</a></div>`;
+    out.appendChild(card);
+    addUsage({ calls: chunks.length, tts_chars: n });
+  } catch (e) { setMsg(msg, errText(e)); }
+  finally { ttsRunning = false; btn.disabled = false; btn.textContent = old; prog.textContent = ''; }
+}
+
+/* ================= 拖放（OCR / ASR） ================= */
+function bindDrop(cardEl, inputEl, after){
+  cardEl.addEventListener('dragover', e => { e.preventDefault(); cardEl.classList.add('drag'); });
+  cardEl.addEventListener('dragleave', () => cardEl.classList.remove('drag'));
+  cardEl.addEventListener('drop', e => {
+    e.preventDefault(); cardEl.classList.remove('drag');
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length){
+      inputEl.files = e.dataTransfer.files;
+      after();
+    }
+  });
+}
+
+/* ================= 初始化 ================= */
+initKey();
+initUsage();
+initTabs();
+
+$('#sbtn').addEventListener('click', doSearch);
+$('#fbtn').addEventListener('click', doFetch);
+$('#obtn').addEventListener('click', doOcr);
+$('#abtn').addEventListener('click', doAsr);
+$('#tbtn').addEventListener('click', doTts);
+
+$('#ofile').addEventListener('change', ocrSync);
+$('#opurpose').addEventListener('change', ocrSync);
+$('#afile').addEventListener('change', asrSync);
+$('#ttext').addEventListener('input', ttsCount);
+initSeg('tvoice');
+initSeg('tfmt');
+ttsCount();
+
+bindDrop($('#ocard'), $('#ofile'), ocrSync);
+bindDrop($('#acard'), $('#afile'), asrSync);
+
+$('#sq').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); doSearch(); } });
+$('#furl').addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)){ e.preventDefault(); doFetch(); } });
+</script>
+</body>
+</html>

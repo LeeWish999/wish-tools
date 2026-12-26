@@ -7,6 +7,7 @@
 | 文件 | 是什么 | 在线使用 |
 | --- | --- | --- |
 | `sprite2gif.html` | 精灵图（动作分解图）→ GIF 工具 | 站内提供在线版 |
+| `deepseek-kit.html` | DeepSeek 工具箱（搜索/抓取/OCR/ASR/TTS/用量） | 站内提供在线版；需在页内填自己的 DeepSeek API Key |
 | `file_cleaner.pyw` | 文件清理助手（Windows 磁盘清理 + AI 分析/主对话） | 下载后运行（需 Python 3） |
 | `namer.html` | 有机物命名助手（画结构 ⇄ 系统命名） | 站内提供在线版；名称→结构需在页内自填大模型 Key |
 | `mp4-wav.html` | MP4 ⇄ WAV 互转（本地音视频小工具） | 站内提供在线版 |
@@ -77,6 +78,16 @@ Windows 桌面磁盘清理助手（单文件 .pyw，只用 Python 标准库 + tk
 - 标记 ★ 与监视 ◉：监视文件/文件夹变化，留快照与 diff 文件，重启自动恢复
 - 右上「主对话」：用中文直接下指令让 AI 调程序动作（列目录/扫描/排序/AI 分析/迁移/删除/标记/监视/PowerShell 命令等），权限模式可选「逐次确认」或「完全访问」
 - 运行：Windows + Python 3（带 tkinter），双击运行；首次运行在脚本同目录生成 `cleaner_data/`，右下角「AI 设置」里填自己的 API Key（本地保存，不在代码里）
+
+## deepseek-kit.html —— DeepSeek 工具箱
+
+浏览器直连 DeepSeek API（`https://api.deepseek.com/v1/tools/*`）的单文件工具箱：
+
+- 六页：搜索 / 抓取 / OCR / ASR / TTS / 用量统计；API Key 存 localStorage（ws_dsk_key）
+- 批量：抓取多行 URL、OCR 多选文件、ASR 多选音频、TTS 长文本
+- 突破上限：ASR 在浏览器里解码为 16kHz 单声道 PCM，按 ≤115 秒在安静点切片逐段请求再合并（突破 8 MiB / 120 s）；TTS 计费字符超过 10000 时按句读切段并发合成后拼成单个 wav
+- OCR rich 模式按返回的 box 坐标用 canvas 裁图
+- 单文件 HTML：用 Chrome / Edge 打开即可
 
 ## periodic_table.py —— A3 元素周期表生成器
 
