@@ -62,6 +62,10 @@ body.light .btn.primary{background:#fff0ee;color:#1b1b1b}
 .anv a{color:var(--sb-txt);word-break:break-all}
 .anbox .sub{color:var(--sb-muted);font-size:11px}
 .msg.ok{color:var(--sb-note)}
+.updbar{margin:12px 12px 0;padding:8px 10px;border:1px solid var(--sb-cardb);border-radius:6px;background:var(--sb-key);font-size:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.updbar[hidden]{display:none}
+.updbar span{flex:1 1 140px;min-width:0;line-height:1.45}
+.updbar .btn{padding:4px 10px;font-size:12px}
 .mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;word-break:break-all}
 .keyline{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:var(--sb-key);border:1px solid var(--sb-cardb);border-radius:4px;margin-bottom:8px}
 .keyline .tag{font-size:11px;color:var(--sb-muted)}
@@ -89,6 +93,12 @@ body.light .btn.primary{background:#fff0ee;color:#1b1b1b}
       <span class="seg" id="allThemeSeg" title="整体配色：一键切换右侧栏 + Reactio Draw 界面 + 画布"><button type="button" data-all="dark" class="on">黑底</button><button type="button" data-all="light">白底</button></span>
     </header>
 
+    <div id="rdUpdBar" class="updbar" hidden>
+      <span id="rdUpdTxt"></span>
+      <button id="rdUpdGo" type="button" class="btn primary">更新</button>
+      <button id="rdUpdLater" type="button" class="btn">稍后</button>
+    </div>
+
     <div class="card tip" id="firstTip" data-card="tip" data-state="open" hidden>
       <h2>首次使用提示</h2>
       <div class="card-body">
@@ -97,6 +107,7 @@ body.light .btn.primary{background:#fff0ee;color:#1b1b1b}
         <li><b>一键切换</b>：点顶部「系统命名助手」旁的「<b>整体配色</b>」黑底/白底——右侧栏、Reactio Draw 界面和画布会一起换；黑底用「微室元素」，白底用「Reactio 配色」。</li>
         <li><b>单独调整</b>：最下面「<b>分项配色</b>」可以只改「画布」或只改「右侧栏目」。</li>
         <li>改<b>元素配色</b>：在「元素配色」里粘贴元素调色盘导出的 JSON，点「应用配色」（只在黑底生效）。</li>
+        <li>打开页面时会自动检查 Reactio Draw 新版本（GitHub）；有新版会在右侧顶部提示，点「更新」才下载替换。</li>
       </ul>
       <button id="tipOk" class="btn" style="margin-top:8px">知道了</button>
       </div>
@@ -1211,7 +1222,7 @@ function syncEditorUiTheme() {
     if (r && r.catch) r.catch(function () {});
   } catch (e) {}
 }
-function reloadEditor() {
+function reloadEditor(html) {
   return new Promise(function (resolve) {
     var done = false;
     function finish() { if (done) return; done = true; frame.removeEventListener('load', finish); resolve(); }
@@ -1219,7 +1230,7 @@ function reloadEditor() {
     editorReady = false; readyWaiters = []; pending.clear();
     try { if (zhObs) zhObs.disconnect(); } catch (e) {}
     zhObs = null; zhDoc = null;
-    try { frame.setAttribute('srcdoc', frame.getAttribute('srcdoc') || ''); } catch (e) { setTimeout(finish, 100); }
+    try { frame.setAttribute('srcdoc', (typeof html === 'string' && html) ? html : (frame.getAttribute('srcdoc') || '')); } catch (e) { setTimeout(finish, 100); }
     setTimeout(finish, 8000);
   });
 }
@@ -1272,14 +1283,227 @@ function initUI() {
   updatePaperUI();
   $('palApply').onclick = applyPaletteFromText;
   $('palReset').onclick = function () { $('palInput').value = JSON.stringify(parsePaletteText(DEFAULT_PAL)); applyPaletteFromText(); };
+  $('rdUpdGo').onclick = rdUpdGo;
+  $('rdUpdLater').onclick = function () { $('rdUpdBar').hidden = true; };
   initCollapsibleCards();
   initCardDefaults();
+}
+
+/* ---------- Reactio Draw 自动检查更新：打开页面时查 GitHub，有新版先提示，点「更新」才下载、解压、替换内嵌编辑器 ---------- */
+var RD_UPD_DB = 'ws-rd-upd', RD_UPD_URL = 'https://api.github.com/repos/Paivel/reactio-draw/releases/latest';
+var RD_UPD_CHECK_KEY = 'ws_rd_upd_check';
+var rdUpd = { latest: '', url: '', busy: false };
+
+function rdVerOfText(t) {
+  var m = /const RD_VERSION\s*=\s*'([^']+)'/.exec(t || '');
+  return m ? m[1] : '';
+}
+function rdVerCmp(a, b) {
+  function parts(v) { return String(v || '').replace(/^v/i, '').split(/[.\-]/).map(function (s) { return parseInt(s, 10) || 0; }); }
+  var x = parts(a), y = parts(b);
+  for (var i = 0; i < Math.max(x.length, y.length); i++) {
+    if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0) ? 1 : -1;
+  }
+  return 0;
+}
+function rdPageText() {
+  var el = document.getElementById('reactio-draw-page');
+  return el ? el.textContent : '';
+}
+function rdHtmlHasNeeded(h) {
+  return /const RD_VERSION\s*=\s*'/.test(h || '') &&
+    h.indexOf('id="nameOctet"') >= 0 && h.indexOf('id="iupacOctet"') >= 0 &&
+    h.indexOf('id="iupacOctetNote"') >= 0 && h.indexOf('id="nameIn"') >= 0 && h.indexOf('id="mol"') >= 0;
+}
+function rdPatchPage(h) {
+  var BG = "(typeof parent !== 'undefined' && parent && typeof parent.__rdCopyWithBg === 'function' ? parent.__rdCopyWithBg() : true)";
+  var n1 = "'image/png': picBlob() })";
+  var n2 = 'const p = picBlob(withBg);';
+  var n3 = "(withBg ? ' with its background' : '')";
+  if (h.indexOf(n1) < 0 || h.indexOf(n2) < 0 || h.indexOf(n3) < 0) throw new Error('新版源码改了，复制底色补丁套不上');
+  h = h.split(n1).join("'image/png': picBlob(" + BG + ") })");
+  h = h.split(n2).join('const bgWant = !!(withBg || ' + BG + ');\n    const p = picBlob(bgWant);');
+  h = h.split(n3).join("(bgWant ? ' with its background' : '')");
+  return h;
+}
+/* 从 zip 里取出一个条目并解压成文本（无外部库；Chrome 原生 DecompressionStream） */
+function rdUnzipEntry(u8, nameRe) {
+  var dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  var eocd = -1;
+  for (var i = u8.length - 22; i >= 0 && i >= u8.length - 22 - 65535; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('压缩包格式不对（缺结尾记录）');
+  var count = dv.getUint16(eocd + 10, true);
+  var p = dv.getUint32(eocd + 16, true);
+  var td = new TextDecoder('utf-8');
+  var hit = null;
+  for (var k = 0; k < count; k++) {
+    if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('压缩包格式不对（中心目录）');
+    var method = dv.getUint16(p + 10, true);
+    var csize = dv.getUint32(p + 20, true);
+    var nlen = dv.getUint16(p + 28, true), elen = dv.getUint16(p + 30, true), clen = dv.getUint16(p + 32, true);
+    var lho = dv.getUint32(p + 42, true);
+    var name = td.decode(u8.subarray(p + 46, p + 46 + nlen));
+    if (nameRe.test(name)) { hit = { method: method, csize: csize, lho: lho }; break; }
+    p += 46 + nlen + elen + clen;
+  }
+  if (!hit) return Promise.resolve(null);
+  if (dv.getUint32(hit.lho, true) !== 0x04034b50) throw new Error('压缩包格式不对（文件头）');
+  var lnl = dv.getUint16(hit.lho + 26, true), lel = dv.getUint16(hit.lho + 28, true);
+  var st = hit.lho + 30 + lnl + lel;
+  var data = u8.subarray(st, st + hit.csize);
+  if (hit.method === 0) return Promise.resolve(new TextDecoder('utf-8').decode(data));
+  if (hit.method !== 8) throw new Error('不支持的压缩方式 ' + hit.method);
+  if (typeof DecompressionStream === 'undefined') throw new Error('此浏览器不支持解压（DecompressionStream）');
+  var stream = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Response(stream).arrayBuffer().then(function (ab) { return new TextDecoder('utf-8').decode(ab); });
+}
+/* IndexedDB：存已更新的 Reactio Draw 页面，下次打开直接用 */
+function rdIdb() {
+  return new Promise(function (resolve, reject) {
+    try {
+      var rq = indexedDB.open(RD_UPD_DB, 1);
+      rq.onupgradeneeded = function () { try { rq.result.createObjectStore('kv'); } catch (e) {} };
+      rq.onsuccess = function () { resolve(rq.result); };
+      rq.onerror = function () { reject(rq.error || new Error('indexedDB')); };
+    } catch (e) { reject(e); }
+  });
+}
+function rdIdbOp(mode, fn) {
+  return rdIdb().then(function (db) {
+    return new Promise(function (resolve, reject) {
+      try {
+        var tx = db.transaction('kv', mode), rq = fn(tx.objectStore('kv'));
+        rq.onsuccess = function () { resolve(rq.result); };
+        rq.onerror = function () { reject(rq.error); };
+        tx.oncomplete = function () { try { db.close(); } catch (e) {} };
+      } catch (e) { reject(e); }
+    });
+  });
+}
+function rdIdbGet(k) { return rdIdbOp('readonly', function (s) { return s.get(k); }); }
+function rdIdbSet(k, v) { return rdIdbOp('readwrite', function (s) { return s.put(v, k); }); }
+/* 换上新的 Reactio Draw 页面（保留当前画布内容；失败回退旧页面） */
+async function rdSwapPage(html) {
+  var dump = null;
+  try { await waitEditor(); var ex = await rd('export', { format: 'json' }); dump = ex && ex.json; } catch (e) {}
+  var prev = frame.getAttribute('srcdoc') || '';
+  var pageEl = document.getElementById('reactio-draw-page');
+  if (pageEl) pageEl.textContent = html.split('<').join('<\u0001');
+  await reloadEditor(html);
+  await waitEditor();
+  var doc = null;
+  try { doc = frame.contentDocument; } catch (e) {}
+  if (!doc || !doc.getElementById('nameOctet') || !doc.getElementById('iupacOctet') || !doc.getElementById('iupacOctetNote') || !doc.getElementById('mol')) {
+    if (pageEl) pageEl.textContent = prev.split('<').join('<\u0001');
+    await reloadEditor(prev);
+    await waitEditor();
+    try { installZh(frame.contentDocument); } catch (e) {}
+    try { await setCanvasPaper(storedPaper(), true); } catch (e) {}
+    throw new Error('新版界面结构对不上，已回退内置版本');
+  }
+  try { installZh(doc); } catch (e) {}
+  try { await setCanvasPaper(storedPaper(), true); } catch (e) {}
+  if (dump) { try { await rd('set', { text: dump, format: 'json' }); } catch (e) {} }
+}
+async function rdUpdCheck(cur) {
+  var info = null;
+  try { info = JSON.parse(localStorage.getItem(RD_UPD_CHECK_KEY) || 'null'); } catch (e) {}
+  var now = Date.now(), tag = '', url = '';
+  if (info && info.t && now - info.t < 5 * 60 * 1000 && info.tag) { tag = info.tag; url = info.url || ''; }
+  else {
+    var headers = { Accept: 'application/vnd.github+json' };
+    if (info && info.etag) headers['If-None-Match'] = info.etag;
+    try {
+      var r = await fetch(RD_UPD_URL, { headers: headers, cache: 'no-store', credentials: 'omit' });
+      if (r.status === 304 && info) {
+        tag = info.tag || ''; url = info.url || '';
+        info.t = now; try { localStorage.setItem(RD_UPD_CHECK_KEY, JSON.stringify(info)); } catch (e) {}
+      } else if (r.ok) {
+        var j = await r.json();
+        tag = String(j.tag_name || '');
+        var a = (j.assets || []).filter(function (x) { return x && x.name === 'ReactioDraw-Web.zip'; })[0];
+        url = a ? (a.browser_download_url || '') : '';
+        info = { t: now, tag: tag, url: url, etag: r.headers.get('etag') || '' };
+        try { localStorage.setItem(RD_UPD_CHECK_KEY, JSON.stringify(info)); } catch (e) {}
+      } else return;
+    } catch (e) { return; }
+  }
+  if (!tag) return;
+  var latest = tag.replace(/^v/i, '');
+  if (rdVerCmp(latest, cur) <= 0) return;
+  rdUpd.latest = latest; rdUpd.url = url;
+  var bar = $('rdUpdBar');
+  if (!bar) return;
+  $('rdUpdTxt').textContent = 'Reactio Draw 有新版本 ' + latest + '（当前 ' + cur + '）';
+  $('rdUpdGo').hidden = false; $('rdUpdGo').disabled = false;
+  $('rdUpdLater').hidden = false; $('rdUpdLater').textContent = '稍后';
+  bar.hidden = false;
+}
+async function rdFetchBytes(url, onProg) {
+  var r = await fetch(url, { cache: 'no-store', credentials: 'omit' });
+  if (!r.ok) throw new Error('下载失败（HTTP ' + r.status + '）');
+  var total = parseInt(r.headers.get('content-length') || '0', 10) || 0;
+  if (!r.body || !r.body.getReader) return new Uint8Array(await r.arrayBuffer());
+  var reader = r.body.getReader(), chunks = [], got = 0;
+  while (true) {
+    var rs = await reader.read();
+    if (rs.done) break;
+    chunks.push(rs.value); got += rs.value.length;
+    if (onProg && total) { try { onProg(got, total); } catch (e) {} }
+  }
+  var out = new Uint8Array(got), off = 0;
+  for (var i = 0; i < chunks.length; i++) { out.set(chunks[i], off); off += chunks[i].length; }
+  return out;
+}
+async function rdUpdGo() {
+  if (rdUpd.busy) return;
+  var bar = $('rdUpdBar'), txt = $('rdUpdTxt'), go = $('rdUpdGo'), later = $('rdUpdLater');
+  var latest = rdUpd.latest;
+  rdUpd.busy = true; go.disabled = true;
+  try {
+    if (!rdUpd.url) throw new Error('没有 ReactioDraw-Web.zip 的下载地址');
+    txt.textContent = '正在下载 Reactio Draw ' + latest + '…';
+    var u8 = await rdFetchBytes(rdUpd.url, function (got, total) {
+      txt.textContent = '正在下载 Reactio Draw ' + latest + '… ' + Math.round(got * 100 / total) + '%（' + (got / 1048576).toFixed(1) + ' / ' + (total / 1048576).toFixed(1) + ' MB）';
+    });
+    txt.textContent = '正在解压…';
+    var html = await rdUnzipEntry(u8, /Reactio[\s_-]*Draw\.html$/i);
+    if (!html) throw new Error('压缩包里没有找到 Reactio Draw.html');
+    var v = rdVerOfText(html);
+    if (!v || rdVerCmp(v, latest) < 0) throw new Error('压缩包里的版本不对：' + (v || '未知'));
+    html = rdPatchPage(html);
+    if (!rdHtmlHasNeeded(html)) throw new Error('新版界面缺少需要的元素，已取消');
+    txt.textContent = '正在应用更新…';
+    await rdSwapPage(html);
+    try { await rdIdbSet('page', { version: v, html: html }); } catch (e) {}
+    txt.textContent = '已更新到 Reactio Draw ' + v + '（下次打开自动使用）。';
+    go.hidden = true; later.textContent = '关闭'; later.hidden = false;
+    setTimeout(function () { if (!rdUpd.busy && txt.textContent.indexOf('已更新') === 0) bar.hidden = true; }, 6000);
+  } catch (e) {
+    txt.textContent = '更新失败：' + ((e && e.message) || e);
+    later.textContent = '关闭'; later.hidden = false;
+  } finally { rdUpd.busy = false; go.disabled = false; }
+}
+async function rdUpdStart() {
+  try { await waitEditor(); } catch (e) {}
+  var cur = rdVerOfText(frame.getAttribute('srcdoc') || '') || rdVerOfText(rdPageText());
+  try {
+    var rec = await rdIdbGet('page');
+    if (rec && rec.html && rec.version && rdVerCmp(rec.version, cur) > 0 && rdHtmlHasNeeded(rec.html)) {
+      await rdSwapPage(rec.html);
+      cur = rec.version;
+    }
+  } catch (e) {}
+  await rdUpdCheck(cur);
 }
 
 /* ---------- 初始化 ---------- */
 renderAiUI();
 initUI();
 waitEditor();
+rdUpdStart();
 </script>
 <script type="text/plain" id="reactio-draw-page"><meta charset="utf-8">
 <!-- Reactio Draw (c) 2026 Pavel Sakharov and contributors. This Source Code Form is subject to the terms of the Mozilla Public License, v. 2.0. If a copy of the MPL was not distributed with this file, You can obtain one at https://mozilla.org/MPL/2.0/. -->
