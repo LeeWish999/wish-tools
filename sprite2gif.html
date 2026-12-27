@@ -4,88 +4,100 @@
 <link rel="icon" type="image/png" href="data:image/png;base64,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">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>精灵图→GIF工具</title>
+<title>微室 · 精灵图转 GIF 工具</title>
 <style id="g2g-style">
+:root{--bg:#000;--card:#101010;--text:#fff;--muted:#a8a8a8;--dim:#8a8a8a;--line:#2e2e2e;--line2:#4d4d4d;--red:#ff1904;--radius:10px;--inbg:#0a0a0a;--btn:#181818;--btnline:#3a3a3a}
 *{box-sizing:border-box}html,body{margin:0}
-body{background:#14151b;color:#e8e9f2;font:14px/1.65 system-ui,'Segoe UI','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+html{color-scheme:dark}
+body{background:var(--bg);color:var(--text);font:14px/1.65 system-ui,-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{max-width:920px;margin:0 auto;padding:22px 18px 70px}
-h1{font-size:20px;margin:0 0 4px}
-.sub{color:#8b90a8;font-size:12.5px;margin-bottom:16px}
-.sub b{color:#c9cce0}
-.card{background:#1b1c24;border:1px solid #2b2d3c;border-radius:14px;padding:16px;margin-bottom:14px}
-.card h2{font-size:14px;margin:0 0 12px;color:#c9cce0;font-weight:600}
-.drop{border:2px dashed #3a3d52;border-radius:12px;padding:26px 14px;text-align:center;cursor:pointer;transition:.15s;color:#9ba0b8}
-.drop:hover{border-color:#6f6a99;color:#c8cbe0}
-.drop.over{border-color:#8b7cf6;background:#20212e;color:#e8e9f2}
-.drop b{color:#cfd2e8}
+h1{font-size:22px;margin:0 0 6px;letter-spacing:.03em}
+h1::before{content:"";display:inline-block;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:8px solid var(--red);margin-right:9px;vertical-align:middle;position:relative;top:-1px}
+h1::after{content:"";display:block;width:36px;border-bottom:2px solid var(--red);margin-top:8px}
+.sub{color:var(--muted);font-size:12.5px;margin:8px 0 16px}
+.sub b{color:#e0e0e0;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:14px}
+.card h2{font-size:15px;margin:0 0 12px;color:var(--text);font-weight:600}
+.card h2::before{content:"";display:inline-block;width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:6px solid var(--red);margin-right:8px;vertical-align:middle;position:relative;top:-1px}
+.drop{border:2px dashed var(--line2);border-radius:var(--radius);padding:26px 14px;text-align:center;cursor:pointer;transition:.15s;color:var(--muted);background:#060606}
+.drop:hover{border-color:var(--red);color:#fff}
+.drop.over{border-color:var(--red);background:#130604;color:#fff}
+.drop b{color:#fff}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.btn{background:linear-gradient(135deg,#7c6cf0,#4f8dff);border:0;color:#fff;font-size:14px;font-weight:600;padding:10px 20px;border-radius:10px;cursor:pointer}
+.btn{display:inline-block;background:#fff;border:1px solid #fff;color:#000;font-size:14px;font-weight:600;padding:9px 20px;border-radius:6px;cursor:pointer;line-height:1.4;font-family:inherit;text-align:center}
+.btn:hover{background:#e6e6e6;border-color:#e6e6e6}
 .btn:active{transform:translateY(1px)}
-.btn.ghost{background:#262838;border:1px solid #383b4f;color:#c9cce0;font-weight:500;font-size:12.5px;padding:8px 14px}
-.btn.mini{font-size:11.5px;padding:5px 10px;border-radius:8px}
+.btn.ghost{background:var(--btn);border:1px solid var(--btnline);color:#fff;font-weight:500;font-size:12.5px;padding:8px 14px}
+.btn.ghost:hover{border-color:var(--red);background:#1e1e1e}
+.btn.mini{font-size:11.5px;padding:5px 10px;border-radius:5px}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px 16px}
 .field{display:flex;flex-direction:column;gap:5px}
-.field>label{font-size:12px;color:#9ba0b8}
-.field input[type=number],.field select,.field input[type=text]{background:#22242f;border:1px solid #343748;border-radius:8px;color:#e8e9f2;padding:7px 9px;font-size:13px;width:100%}
-.field input[type=color]{background:#22242f;border:1px solid #343748;border-radius:8px;height:34px;padding:2px;cursor:pointer;width:100%}
-.field input[type=range]{width:100%;accent-color:#7c6cf0}
-.hud{font-size:12.5px;color:#8b90a8}
-.hud b{color:#b9bdd4;font-weight:600}
-.pvbox{background:#101117;border:1px solid #2b2d3c;border-radius:10px;padding:8px;display:flex;align-items:center;justify-content:center}
+.field>label{font-size:12.5px;color:var(--muted)}
+.field input[type=number],.field select,.field input[type=text]{background:var(--inbg);border:1px solid #333;border-radius:6px;color:var(--text);padding:7px 9px;font-size:13px;width:100%;outline:none}
+.field input[type=number]:focus,.field select:focus,.field input[type=text]:focus{border-color:var(--red)}
+.field input[type=color]{background:var(--inbg);border:1px solid #333;border-radius:6px;height:34px;padding:2px;cursor:pointer;width:100%}
+.field input[type=range]{width:100%;accent-color:var(--red)}
+.field input[type=checkbox]{accent-color:var(--red);width:15px;height:15px;margin:0}
+.hud{font-size:12.5px;color:var(--muted)}
+.hud b{color:var(--text);font-weight:600}
+.pvbox{background:#050505;border:1px solid var(--line);border-radius:8px;padding:8px;display:flex;align-items:center;justify-content:center}
 canvas,img{image-rendering:pixelated}
 .strip{display:flex;gap:8px;overflow-x:auto;padding:8px 2px}
-.thumb{flex:0 0 auto;background:repeating-conic-gradient(#33364a 0 25%,#262838 0 50%) 0 0/14px 14px;border-radius:8px;padding:6px;text-align:center}
+.thumb{flex:0 0 auto;background:repeating-conic-gradient(#1c1c1c 0 25%,#101010 0 50%) 0 0/14px 14px;border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center}
 .thumb canvas{display:block;height:78px;width:auto;margin:0 auto 4px}
-.thumb span{font-size:10.5px;color:#8b90a8}
-.gsel{flex:0 0 auto;background:repeating-conic-gradient(#33364a 0 25%,#262838 0 50%) 0 0/14px 14px;border:2px solid #33364a;border-radius:8px;padding:5px;text-align:center;cursor:pointer}
-.gsel.on{border-color:#7c6cf0}
+.thumb span{font-size:10.5px;color:var(--muted)}
+.gsel{flex:0 0 auto;background:repeating-conic-gradient(#1c1c1c 0 25%,#101010 0 50%) 0 0/14px 14px;border:2px solid var(--line);border-radius:8px;padding:5px;text-align:center;cursor:pointer}
+.gsel:hover{border-color:var(--line2)}
+.gsel.on{border-color:var(--red)}
 .gsel canvas{display:block;margin:0 auto 3px;image-rendering:pixelated}
-.gsel span{font-size:10.5px;color:#b9bdd4}
-.chip{display:inline-block;background:#262838;border:1px solid #383b4f;color:#aab0cc;font-size:11.5px;padding:3px 10px;border-radius:99px;margin:0 6px 6px 0;cursor:pointer;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.chip.on{background:#35306b;border-color:#7c6cf0;color:#eae7ff}
+.gsel span{font-size:10.5px;color:#e0e0e0}
+.chip{display:inline-block;background:#0a0a0a;border:1px solid var(--line);color:var(--muted);font-size:11.5px;padding:3px 10px;border-radius:999px;margin:0 6px 6px 0;cursor:pointer;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.on{background:#1a0806;border-color:var(--red);color:var(--text)}
 .res{display:none;gap:18px;align-items:center;flex-wrap:wrap}
 .res.on{display:flex}
-.tag{display:inline-block;background:#262838;border:1px solid #383b4f;color:#aab0cc;font-size:11px;padding:2px 8px;border-radius:99px;margin:0 6px 6px 0}
-.sep{height:1px;background:#262838;margin:14px 0}
-.foot{color:#6f7488;font-size:11.5px;margin-top:18px;text-align:center}
-.foot a{color:#8f9bd6;text-decoration:none}
-.foot a:hover{text-decoration:underline}
-.small{font-size:11.5px;color:#6f7488}
+.tag{display:inline-block;background:#0a0a0a;border:1px solid var(--line);color:var(--muted);font-size:11px;padding:2px 8px;border-radius:999px;margin:0 6px 6px 0}
+.sep{height:1px;background:var(--line);margin:14px 0}
+.foot{color:var(--dim);font-size:11.5px;margin-top:18px;text-align:center}
+.foot a{color:#fff;text-decoration:none}
+.foot a:hover{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:3px}
+.small{font-size:11.5px;color:var(--dim)}
 .fileinput{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;left:-9999px;top:auto;border:0;padding:0;margin:0;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
 label.btn{display:inline-block;text-align:center}
-
+details>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;user-select:none;font-weight:600;font-size:14px;color:var(--text)}
+details>summary::-webkit-details-marker{display:none}
+details>summary::before{content:"";flex:none;width:0;height:0;border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:7px solid var(--red);transition:transform .15s ease}
+details[open]>summary::before{transform:rotate(90deg)}
+details>summary:hover{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:4px}
 .btn,.drop,.gsel,.chip{touch-action:manipulation}
-
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>🎞️ 精灵图 → GIF 动画生成器</h1>
+  <h1>微室 · 精灵图转 GIF 工具</h1>
   <div class="sub">支持单列／单行条带与多行×多列的“动画表”：<b>自动识别网格与帧数</b>；白底自动去背（<b>边缘漫水，保护衣服内部浅色</b>）。全程本地处理，图片不会被上传；手机可直接使用（微信里点不动？用「华为浏览器」打开本文件）。</div>
 
   <div class="card">
     <div class="drop" id="drop">
-      <div style="font-size:26px;margin-bottom:6px">🖼️</div>
       <div><b>点击这里选择图片</b>（电脑上也可直接拖入，可多选）</div>
-      <div class="small" style="margin-top:5px">手机：点「📁 选择图片」选相册 · 电脑：拖入 / 粘贴 · 微信里打不开？右上角「···」用「华为浏览器」打开</div>
+      <div class="small" style="margin-top:5px">手机：点「选择图片」选相册 · 电脑：拖入 / 粘贴 · 微信里打不开？右上角「···」用「华为浏览器」打开</div>
     </div>
     <input type="file" id="file" accept="image/*" multiple="" class="fileinput">
     <div class="row" style="margin-top:10px">
-      <label class="btn" id="btnPick" for="file">📁 选择图片</label><button class="btn ghost" id="btnSample">✨ 加载示例图（动画表）试试</button>
-      <button class="btn ghost" id="btnBatch" style="display:none">📦 批量：所有图片逐组导出 GIF</button>
+      <label class="btn" id="btnPick" for="file">选择图片</label><button class="btn ghost" id="btnSample">加载示例图（动画表）试试</button>
+      <button class="btn ghost" id="btnBatch" style="display:none">批量：所有图片逐组导出 GIF</button>
       <span class="hud" id="fileInfo">已载入：<b>sample</b> · 180×240 像素</span>
     </div>
     <div class="strip" id="chips" style="display:none;padding-top:8px"></div>
   </div>
 
   <div class="card" id="cardFrames" style="">
-    <h2>① 识别 &amp; 帧预览 <span style="font-weight:400;color:#6f7488;font-size:12px" id="detectInfo">· 识别为网格：4 行 × 3 列（默认每行一个动画，可切换按列）</span></h2>
+    <h2>① 识别 &amp; 帧预览 <span style="font-weight:400;color:#8a8a8a;font-size:12px" id="detectInfo">· 识别为网格：4 行 × 3 列（默认每行一个动画，可切换按列）</span></h2>
     <div class="row" style="margin-bottom:6px"><button class="btn ghost mini" id="btnRedetect">↻ 重新自动识别（按当前去背容差）</button></div>
     <div id="groupWrap" style="">
-      <div class="small" style="margin:2px 0 6px;color:#9ba0b8">选择要生成 GIF 的那一组（点击缩略图切换）：</div>
+      <div class="small" style="margin:2px 0 6px;color:#a8a8a8">选择要生成 GIF 的那一组（点击缩略图切换）：</div>
       <div class="strip" id="groupBox"><div class="gsel on"><canvas width="104" height="35"></canvas><span>第 1 行</span></div><div class="gsel"><canvas width="104" height="35"></canvas><span>第 2 行</span></div><div class="gsel"><canvas width="104" height="35"></canvas><span>第 3 行</span></div><div class="gsel"><canvas width="104" height="35"></canvas><span>第 4 行</span></div></div>
-      <div class="small" id="groupCap" style="color:#b9bdd4;margin:2px 0 8px">当前生成：第 1 行的动画（共 3 帧）</div>
+      <div class="small" id="groupCap" style="color:#e0e0e0;margin:2px 0 8px">当前生成：第 1 行的动画（共 3 帧）</div>
     </div>
     <div class="strip" id="strip"><div class="thumb"><canvas width="28" height="45"></canvas><span>1</span></div><div class="thumb"><canvas width="28" height="45"></canvas><span>2</span></div><div class="thumb"><canvas width="28" height="45"></canvas><span>3</span></div></div>
     <div class="sep"></div>
@@ -120,7 +132,7 @@ label.btn{display:inline-block;text-align:center}
           <option value="col">按列：每列一个动画（纵向播放）</option>
         </select>
       </div>
-      <div class="field"><label>帧延时 <span id="delayOut" style="color:#b9bdd4">120ms ≈ 8.3 帧/秒</span></label>
+      <div class="field"><label>帧延时 <span id="delayOut" style="color:#e0e0e0">120ms ≈ 8.3 帧/秒</span></label>
         <input type="range" id="delay" min="20" max="600" step="10" value="120">
       </div>
       <div class="field"><label>放大倍数（像素风一般 3~6 倍）</label>
@@ -145,7 +157,7 @@ label.btn{display:inline-block;text-align:center}
       <div class="field" id="fieldColor" style="display:none"><label>要去掉的颜色</label>
         <input type="color" id="bgColor" value="#ffffff">
       </div>
-      <div class="field"><label>去背容差 <span id="thrOut" style="color:#b9bdd4">16</span></label>
+      <div class="field"><label>去背容差 <span id="thrOut" style="color:#e0e0e0">16</span></label>
         <input type="range" id="thr" min="0" max="120" step="1" value="16">
       </div>
       <div class="field"><label>播放顺序</label>
@@ -156,24 +168,24 @@ label.btn{display:inline-block;text-align:center}
         </select>
       </div>
       <div class="field"><label>选项</label>
-        <label style="display:flex;gap:8px;align-items:center;color:#c9cce0"><input type="checkbox" id="crop" checked=""> 自动裁掉每帧空白边距</label>
-        <label style="display:flex;gap:8px;align-items:center;color:#c9cce0"><input type="checkbox" id="loop" checked=""> 无限循环播放</label>
-        <label style="display:flex;gap:8px;align-items:center;color:#c9cce0"><input type="checkbox" id="cleanup" checked=""> 清除封闭小孔（镂空处残留的背景色）</label>
+        <label style="display:flex;gap:8px;align-items:center;color:#e0e0e0"><input type="checkbox" id="crop" checked=""> 自动裁掉每帧空白边距</label>
+        <label style="display:flex;gap:8px;align-items:center;color:#e0e0e0"><input type="checkbox" id="loop" checked=""> 无限循环播放</label>
+        <label style="display:flex;gap:8px;align-items:center;color:#e0e0e0"><input type="checkbox" id="cleanup" checked=""> 清除封闭小孔（镂空处残留的背景色）</label>
       </div>
     </div>
     <div class="sep"></div>
-    <div class="row"><button class="btn" id="btnGo">🎬 生成 GIF 动画</button><span class="hud" id="goInfo">✅ 已生成</span></div>
+    <div class="row"><button class="btn" id="btnGo">生成 GIF 动画</button><span class="hud" id="goInfo">已生成</span></div>
   </div>
 
   <div class="card" id="cardRes" style="">
     <h2>③ 完成！预览 &amp; 下载</h2>
     <div class="res on">
-      <div class="pvbox" style="padding:14px"><img id="gifImg" alt="gif预览" style="max-width:230px;max-height:230px;display:block;background:repeating-conic-gradient(#2a2c3c 0 25%,#20222e 0 50%) 0 0/14px 14px" src="blob:https://example.com/1a272bf5-36e5-42a0-bda1-91e236e31c59"></div>
+      <div class="pvbox" style="padding:14px"><img id="gifImg" alt="gif预览" style="max-width:230px;max-height:230px;display:block;background:repeating-conic-gradient(#1c1c1c 0 25%,#101010 0 50%) 0 0/14px 14px" src="blob:https://example.com/1a272bf5-36e5-42a0-bda1-91e236e31c59"></div>
       <div style="flex:1;min-width:230px">
         <div id="resTags" style="margin-bottom:10px"><span class="tag">第 1 行 / 共 4 组</span><span class="tag">112×180px</span><span class="tag">3 帧</span><span class="tag">120ms/帧</span><span class="tag">≈8.3 帧/秒</span><span class="tag">9.7 KB</span><span class="tag">无限循环</span><span class="tag">背景已去</span></div>
         <div class="row">
-          <button class="btn" id="btnDl">⬇️ 下载 GIF</button>
-          <button class="btn ghost" id="btnAll" style="">⬇️ 下载全部 4 个 GIF（每行一个）</button>
+          <button class="btn" id="btnDl">下载 GIF</button>
+          <button class="btn ghost" id="btnAll" style="">下载全部 4 个 GIF（每行一个）</button>
         </div>
         <div class="small" style="margin-top:10px">想换另一行生成？回到上面 ① 区点击其它缩略图，再点生成即可。</div>
       </div>
@@ -182,18 +194,18 @@ label.btn{display:inline-block;text-align:center}
 
   <div class="card" id="cardHelp">
   <details>
-    <summary style="cursor:pointer;color:#c9cce0;font-weight:600;font-size:14px">📖 使用说明（点开查看）</summary>
-    <div class="small" style="line-height:1.95;color:#aab0cc;margin-top:10px">
-      <b style="color:#c9cce0">① 三步上手：</b>拖入图片（或点击选择 / Ctrl+V 粘贴）→ 看预览并点缩略图选择动作 → 点「🎬 生成 GIF」再下载。<br>
-      <b style="color:#c9cce0">② 一张图多个动作：</b>识别为网格后，点行（列）缩略图切换；「下载全部」一键导出每个动作。<br>
-      <b style="color:#c9cce0">③ 多张图一起处理：</b>一次拖入多张图片，点顶部「📦 批量」按钮逐个导出。<br>
-      <b style="color:#c9cce0">④ 常用调整：</b>动作太快/太慢→调「帧延时」；小图模糊→「放大倍数」4~6x；背景默认「智能去背」自动抠透明底。<br>
-      <b style="color:#c9cce0">⑤ 识别不对？</b>试试「快捷预设」（如 3列×4行），或手动修改行数/列数/帧数，看①区预览核对。<br>
-      <b style="color:#c9cce0">⑥ 隐私：</b>全程本机处理，图片不上传、可离线使用。<br>
-      <b style="color:#c9cce0">⑦ 手机使用：</b>点「📁 选择图片」从相册选图即可。<br><b style="color:#c9cce0">华为/鸿蒙手机：</b>若在微信里点不动→右上角「···」→用「华为浏览器」打开；或先把文件存到「文件管理→下载」目录再用浏览器打开（如遇页面异常，可把文件名改成英文如 sprite2gif.html 再试）。选了大照片请等几秒（会自动压缩，属正常）。
+    <summary>使用说明（点开查看）</summary>
+    <div class="small" style="line-height:1.95;color:#c8c8c8;margin-top:10px">
+      <b style="color:#fff">① 三步上手：</b>拖入图片（或点击选择 / Ctrl+V 粘贴）→ 看预览并点缩略图选择动作 → 点「生成 GIF」再下载。<br>
+      <b style="color:#fff">② 一张图多个动作：</b>识别为网格后，点行（列）缩略图切换；「下载全部」一键导出每个动作。<br>
+      <b style="color:#fff">③ 多张图一起处理：</b>一次拖入多张图片，点顶部「批量」按钮逐个导出。<br>
+      <b style="color:#fff">④ 常用调整：</b>动作太快/太慢→调「帧延时」；小图模糊→「放大倍数」4~6x；背景默认「智能去背」自动抠透明底。<br>
+      <b style="color:#fff">⑤ 识别不对？</b>试试「快捷预设」（如 3列×4行），或手动修改行数/列数/帧数，看①区预览核对。<br>
+      <b style="color:#fff">⑥ 隐私：</b>全程本机处理，图片不上传、可离线使用。<br>
+      <b style="color:#fff">⑦ 手机使用：</b>点「选择图片」从相册选图即可。<br><b style="color:#fff">华为/鸿蒙手机：</b>若在微信里点不动→右上角「···」→用「华为浏览器」打开；或先把文件存到「文件管理→下载」目录再用浏览器打开（如遇页面异常，可把文件名改成英文如 sprite2gif.html 再试）。选了大照片请等几秒（会自动压缩，属正常）。
     </div>
   </details>
-</div><div id="jsWarn" class="card" style="display: none; border-color: rgb(122, 59, 59); background: rgb(36, 26, 26); color: rgb(232, 176, 176); font-size: 12.5px;">⚠ 页面脚本未能正常加载：可能是浏览器版本过旧或 JavaScript 被拦截。请尝试用 Chrome / Edge / Safari 打开本文件；若仍不行，请把手机型号与浏览器名称告诉工具作者。</div><div class="foot">所有处理都在本机浏览器完成 · <a href="#" id="lnkExport">导出此工具为单文件网页（离线可用）</a></div>
+</div><div id="jsWarn" class="card" style="display: none; border-color: rgba(255, 25, 4, .45); background: rgba(255, 25, 4, .08); color: #ff9d94; font-size: 12.5px;">⚠ 页面脚本未能正常加载：可能是浏览器版本过旧或 JavaScript 被拦截。请尝试用 Chrome / Edge / Safari 打开本文件；若仍不行，请把手机型号与浏览器名称告诉工具作者。</div><div class="foot">所有处理都在本机浏览器完成 · <a href="#" id="lnkExport">导出此工具为单文件网页（离线可用）</a></div>
 </div>
 <script id="gif-script" type="module">
 var X={signature:"GIF",version:"89a",trailer:59,extensionIntroducer:33,applicationExtensionLabel:255,graphicControlExtensionLabel:249,imageSeparator:44,signatureSize:3,versionSize:3,globalColorTableFlagMask:128,colorResolutionMask:112,sortFlagMask:8,globalColorTableSizeMask:7,applicationIdentifierSize:8,applicationAuthCodeSize:3,disposalMethodMask:28,userInputFlagMask:2,transparentColorFlagMask:1,localColorTableFlagMask:128,interlaceFlagMask:64,idSortFlagMask:32,localColorTableSizeMask:7};function F(t=256){let e=0,s=new Uint8Array(t);return{get buffer(){return s.buffer},reset(){e=0},bytesView(){return s.subarray(0,e)},bytes(){return s.slice(0,e)},writeByte(r){n(e+1),s[e]=r,e++},writeBytes(r,o=0,i=r.length){n(e+i);for(let c=0;c<i;c++)s[e++]=r[c+o]},writeBytesView(r,o=0,i=r.byteLength){n(e+i),s.set(r.subarray(o,o+i),e),e+=i}};function n(r){var o=s.length;if(o>=r)return;var i=1024*1024;r=Math.max(r,o*(o<i?2:1.125)>>>0),o!=0&&(r=Math.max(r,256));let c=s;s=new Uint8Array(r),e>0&&s.set(c.subarray(0,e),0)}}var O=12,J=5003,lt=[0,1,3,7,15,31,63,127,255,511,1023,2047,4095,8191,16383,32767,65535];function at(t,e,s,n,r=F(512),o=new Uint8Array(256),i=new Int32Array(J),c=new Int32Array(J)){let x=i.length,a=Math.max(2,n);o.fill(0),c.fill(0),i.fill(-1);let l=0,f=0,g=a+1,h=g,b=!1,w=h,_=(1<<w)-1,u=1<<g-1,k=u+1,B=u+2,p=0,A=s[0],z=0;for(let y=x;y<65536;y*=2)++z;z=8-z,r.writeByte(a),I(u);let d=s.length;for(let y=1;y<d;y++){t:{let m=s[y],v=(m<<O)+A,M=m<<z^A;if(i[M]===v){A=c[M];break t}let V=M===0?1:x-M;for(;i[M]>=0;)if(M-=V,M<0&&(M+=x),i[M]===v){A=c[M];break t}I(A),A=m,B<1<<O?(c[M]=B++,i[M]=v):(i.fill(-1),B=u+2,b=!0,I(u))}}return I(A),I(k),r.writeByte(0),r.bytesView();function I(y){for(l&=lt[f],f>0?l|=y<<f:l=y,f+=w;f>=8;)o[p++]=l&255,p>=254&&(r.writeByte(p),r.writeBytesView(o,0,p),p=0),l>>=8,f-=8;if((B>_||b)&&(b?(w=h,_=(1<<w)-1,b=!1):(++w,_=w===O?1<<w:(1<<w)-1)),y==k){for(;f>0;)o[p++]=l&255,p>=254&&(r.writeByte(p),r.writeBytesView(o,0,p),p=0),l>>=8,f-=8;p>0&&(r.writeByte(p),r.writeBytesView(o,0,p),p=0)}}}var $=at;function D(t,e,s){return t<<8&63488|e<<2&992|s>>3}function G(t,e,s,n){return t>>4|e&240|(s&240)<<4|(n&240)<<8}function j(t,e,s){return t>>4<<8|e&240|s>>4}function R(t,e,s){return t<e?e:t>s?s:t}function T(t){return t*t}function tt(t,e,s){var n=0,r=1e100;let o=t[e],i=o.cnt,c=o.ac,x=o.rc,a=o.gc,l=o.bc;for(var f=o.fw;f!=0;f=t[f].fw){let h=t[f],b=h.cnt,w=i*b/(i+b);if(!(w>=r)){var g=0;s&&(g+=w*T(h.ac-c),g>=r)||(g+=w*T(h.rc-x),!(g>=r)&&(g+=w*T(h.gc-a),!(g>=r)&&(g+=w*T(h.bc-l),!(g>=r)&&(r=g,n=f))))}}o.err=r,o.nn=n}function Q(){return{ac:0,rc:0,gc:0,bc:0,cnt:0,nn:0,fw:0,bk:0,tm:0,mtm:0,err:0}}function ut(t,e){let s=e==="rgb444"?4096:65536,n=new Array(s),r=t.length;if(e==="rgba4444")for(let o=0;o<r;++o){let i=t[o],c=i>>24&255,x=i>>16&255,a=i>>8&255,l=i&255,f=G(l,a,x,c),g=f in n?n[f]:n[f]=Q();g.rc+=l,g.gc+=a,g.bc+=x,g.ac+=c,g.cnt++}else if(e==="rgb444")for(let o=0;o<r;++o){let i=t[o],c=i>>16&255,x=i>>8&255,a=i&255,l=j(a,x,c),f=l in n?n[l]:n[l]=Q();f.rc+=a,f.gc+=x,f.bc+=c,f.cnt++}else for(let o=0;o<r;++o){let i=t[o],c=i>>16&255,x=i>>8&255,a=i&255,l=D(a,x,c),f=l in n?n[l]:n[l]=Q();f.rc+=a,f.gc+=x,f.bc+=c,f.cnt++}return n}function H(t,e,s={}){let{format:n="rgb565",clearAlpha:r=!0,clearAlphaColor:o=0,clearAlphaThreshold:i=0,oneBitAlpha:c=!1}=s;if(!t||!t.buffer)throw new Error("quantize() expected RGBA Uint8Array data");if(!(t instanceof Uint8Array)&&!(t instanceof Uint8ClampedArray))throw new Error("quantize() expected RGBA Uint8Array data");let x=new Uint32Array(t.buffer),a=s.useSqrt!==!1,l=n==="rgba4444",f=ut(x,n),g=f.length,h=g-1,b=new Uint32Array(g+1);for(var w=0,u=0;u<g;++u){let C=f[u];if(C!=null){var _=1/C.cnt;l&&(C.ac*=_),C.rc*=_,C.gc*=_,C.bc*=_,f[w++]=C}}T(e)/w<.022&&(a=!1);for(var u=0;u<w-1;++u)f[u].fw=u+1,f[u+1].bk=u,a&&(f[u].cnt=Math.sqrt(f[u].cnt));a&&(f[u].cnt=Math.sqrt(f[u].cnt));var k,B,p;for(u=0;u<w;++u){tt(f,u,!1);var A=f[u].err;for(B=++b[0];B>1&&(p=B>>1,!(f[k=b[p]].err<=A));B=p)b[B]=k;b[B]=u}var z=w-e;for(u=0;u<z;){for(var d;;){var I=b[1];if(d=f[I],d.tm>=d.mtm&&f[d.nn].mtm<=d.tm)break;d.mtm==h?I=b[1]=b[b[0]--]:(tt(f,I,!1),d.tm=u);var A=f[I].err;for(B=1;(p=B+B)<=b[0]&&(p<b[0]&&f[b[p]].err>f[b[p+1]].err&&p++,!(A<=f[k=b[p]].err));B=p)b[B]=k;b[B]=I}var y=f[d.nn],m=d.cnt,v=y.cnt,_=1/(m+v);l&&(d.ac=_*(m*d.ac+v*y.ac)),d.rc=_*(m*d.rc+v*y.rc),d.gc=_*(m*d.gc+v*y.gc),d.bc=_*(m*d.bc+v*y.bc),d.cnt+=y.cnt,d.mtm=++u,f[y.bk].fw=y.fw,f[y.fw].bk=y.bk,y.mtm=h}let M=[];var V=0;for(u=0;;++V){let L=R(Math.round(f[u].rc),0,255),C=R(Math.round(f[u].gc),0,255),Y=R(Math.round(f[u].bc),0,255),E=255;if(l){if(E=R(Math.round(f[u].ac),0,255),c){let st=typeof c=="number"?c:127;E=E<=st?0:255}r&&E<=i&&(L=C=Y=o,E=0)}let K=l?[L,C,Y,E]:[L,C,Y];if(xt(M,K)||M.push(K),(u=f[u].fw)==0)break}return M}function xt(t,e){for(let s=0;s<t.length;s++){let n=t[s],r=n[0]===e[0]&&n[1]===e[1]&&n[2]===e[2],o=n.length>=4&&e.length>=4?n[3]===e[3]:!0;if(r&&o)return!0}return!1}function U(t,e){var s=0,n;for(n=0;n<t.length;n++){let r=t[n]-e[n];s+=r*r}return s}function P(t,e){return e>1?Math.round(t/e)*e:t}function et(t,{roundRGB:e=5,roundAlpha:s=10,oneBitAlpha:n=null}={}){let r=new Uint32Array(t.buffer);for(let o=0;o<r.length;o++){let i=r[o],c=i>>24&255,x=i>>16&255,a=i>>8&255,l=i&255;if(c=P(c,s),n){let f=typeof n=="number"?n:127;c=c<=f?0:255}l=P(l,e),a=P(a,e),x=P(x,e),r[o]=c<<24|x<<16|a<<8|l<<0}}function nt(t,e,s="rgb565"){if(!t||!t.buffer)throw new Error("quantize() expected RGBA Uint8Array data");if(!(t instanceof Uint8Array)&&!(t instanceof Uint8ClampedArray))throw new Error("quantize() expected RGBA Uint8Array data");if(e.length>256)throw new Error("applyPalette() only works with 256 colors or less");let n=new Uint32Array(t.buffer),r=n.length,o=s==="rgb444"?4096:65536,i=new Uint8Array(r),c=new Array(o),x=s==="rgba4444";if(s==="rgba4444")for(let a=0;a<r;a++){let l=n[a],f=l>>24&255,g=l>>16&255,h=l>>8&255,b=l&255,w=G(b,h,g,f),_=w in c?c[w]:c[w]=gt(b,h,g,f,e);i[a]=_}else{let a=s==="rgb444"?j:D;for(let l=0;l<r;l++){let f=n[l],g=f>>16&255,h=f>>8&255,b=f&255,w=a(b,h,g),_=w in c?c[w]:c[w]=bt(b,h,g,e);i[l]=_}}return i}function gt(t,e,s,n,r){let o=0,i=1e100;for(let c=0;c<r.length;c++){let x=r[c],a=x[3],l=q(a-n);if(l>i)continue;let f=x[0];if(l+=q(f-t),l>i)continue;let g=x[1];if(l+=q(g-e),l>i)continue;let h=x[2];l+=q(h-s),!(l>i)&&(i=l,o=c)}return o}function bt(t,e,s,n){let r=0,o=1e100;for(let i=0;i<n.length;i++){let c=n[i],x=c[0],a=q(x-t);if(a>o)continue;let l=c[1];if(a+=q(l-e),a>o)continue;let f=c[2];a+=q(f-s),!(a>o)&&(o=a,r=i)}return r}function rt(t,e,s=5){if(!t.length||!e.length)return;let n=t.map(i=>i.slice(0,3)),r=s*s,o=t[0].length;for(let i=0;i<e.length;i++){let c=e[i];c.length<o?c=[c[0],c[1],c[2],255]:c.length>o?c=c.slice(0,3):c=c.slice();let x=N(n,c.slice(0,3),U),a=x[0],l=x[1];l>0&&l<=r&&(t[a]=c)}}function q(t){return t*t}function W(t,e,s=U){let n=Infinity,r=-1;for(let o=0;o<t.length;o++){let i=t[o],c=s(e,i);c<n&&(n=c,r=o)}return r}function N(t,e,s=U){let n=Infinity,r=-1;for(let o=0;o<t.length;o++){let i=t[o],c=s(e,i);c<n&&(n=c,r=o)}return[r,n]}function ot(t,e,s=U){return t[W(t,e,s)]}function ct(t={}){let{initialCapacity:e=4096,auto:s=!0}=t,n=F(e),r=5003,o=new Uint8Array(256),i=new Int32Array(r),c=new Int32Array(r),x=!1;return{reset(){n.reset(),x=!1},finish(){n.writeByte(X.trailer)},bytes(){return n.bytes()},bytesView(){return n.bytesView()},get buffer(){return n.buffer},get stream(){return n},writeHeader:a,writeFrame(l,f,g,h={}){let{transparent:b=!1,transparentIndex:w=0,delay:_=0,palette:u=null,repeat:k=0,colorDepth:B=8,dispose:p=-1}=h,A=!1;if(s?x||(A=!0,a(),x=!0):A=Boolean(h.first),f=Math.max(0,Math.floor(f)),g=Math.max(0,Math.floor(g)),A){if(!u)throw new Error("First frame must include a { palette } option");pt(n,f,g,u,B),it(n,u),k>=0&&dt(n,k)}let z=Math.round(_/10);wt(n,p,z,b,w);let d=Boolean(u)&&!A;ht(n,f,g,d?u:null),d&&it(n,u),yt(n,l,f,g,B,o,i,c)}};function a(){ft(n,"GIF89a")}}function wt(t,e,s,n,r){t.writeByte(33),t.writeByte(249),t.writeByte(4),r<0&&(r=0,n=!1);var o,i;n?(o=1,i=2):(o=0,i=0),e>=0&&(i=e&7),i<<=2;let c=0;t.writeByte(0|i|c|o),S(t,s),t.writeByte(r||0),t.writeByte(0)}function pt(t,e,s,n,r=8){let o=1,i=0,c=Z(n.length)-1,x=o<<7|r-1<<4|i<<3|c,a=0,l=0;S(t,e),S(t,s),t.writeBytes([x,a,l])}function dt(t,e){t.writeByte(33),t.writeByte(255),t.writeByte(11),ft(t,"NETSCAPE2.0"),t.writeByte(3),t.writeByte(1),S(t,e),t.writeByte(0)}function it(t,e){let s=1<<Z(e.length);for(let n=0;n<s;n++){let r=[0,0,0];n<e.length&&(r=e[n]),t.writeByte(r[0]),t.writeByte(r[1]),t.writeByte(r[2])}}function ht(t,e,s,n){if(t.writeByte(44),S(t,0),S(t,0),S(t,e),S(t,s),n){let r=0,o=0,i=Z(n.length)-1;t.writeByte(128|r|o|0|i)}else t.writeByte(0)}function yt(t,e,s,n,r=8,o,i,c){$(s,n,e,r,t,o,i,c)}function S(t,e){t.writeByte(e&255),t.writeByte(e>>8&255)}function ft(t,e){for(var s=0;s<e.length;s++)t.writeByte(e.charCodeAt(s))}function Z(t){return Math.max(Math.ceil(Math.log2(t)),1)}var Bt=ct;export{ct as GIFEncoder,nt as applyPalette,Bt as default,ot as nearestColor,W as nearestColorIndex,N as nearestColorIndexWithDistance,et as prequantize,H as quantize,rt as snapColorsToPalette};
@@ -490,7 +502,7 @@ tags.push(sz+' KB');
 tags.push(res.meta.loop?'无限循环':'播放一次');
 if(res.meta.keyed)tags.push('背景已去');
 $('resTags').innerHTML=tags.map(function(t){return '<span class="tag">'+t+'</span>';}).join('');
-$('goInfo').textContent='✅ 已生成';
+$('goInfo').textContent='已生成';
 updateAllBtn();
 }catch(e){$('goInfo').textContent='出错：'+((e&&e.message)||e);}}
 function updateAllBtn(){
@@ -500,7 +512,7 @@ var W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
 var count=groupCountOf(state,W,H);
 if(count<=1){btn.style.display='none';return;}
 btn.style.display='';
-btn.textContent='⬇️ 下载全部 '+count+' 个 GIF（每'+(state.gDir==='row'?'行':'列')+'一个）';}
+btn.textContent='下载全部 '+count+' 个 GIF（每'+(state.gDir==='row'?'行':'列')+'一个）';}
 async function genAll(){
 var img=state.img;if(!img)return;
 var W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
@@ -513,7 +525,7 @@ $('goInfo').textContent='批量生成中…（'+(k+1)+'/'+count+'）';
 var res=await buildGif(img,optsFromState(),k);
 _dl(res.blob,state.name+'-第'+(k+1)+(state.gDir==='row'?'行':'列')+'.gif');
 if(k<count-1)await sleep(360);}
-$('goInfo').textContent='✅ 已开始下载 '+count+' 个 GIF（若浏览器询问“是否允许下载多个文件”，请允许）';
+$('goInfo').textContent='已开始下载 '+count+' 个 GIF（若浏览器询问“是否允许下载多个文件”，请允许）';
 }catch(e){$('goInfo').textContent='出错：'+((e&&e.message)||e);}
 if(btn)btn.disabled=false;}
 async function genAllFiles(){
@@ -544,7 +556,7 @@ var _dl=download;
 
 function buildExportHtml(){var D=window.__exportData||{};var css=D.css||'',body=D.body||'',app=D.app||'',gif=D.gif||'';
 var S='<'+'script',E='<'+'/script>';
-var h='<!doctype html>'+LF+'<html lang="zh-CN">'+LF+'<head>'+LF+'<meta charset="utf-8">'+LF+'<meta name="viewport" content="width=device-width,initial-scale=1">'+LF+'<title>精灵图→GIF工具</title>'+LF+'<style id="g2g-style">'+LF+css+LF+'</style>'+LF+'</head>'+LF+'<body>'+LF+body+LF;
+var h='<!doctype html>'+LF+'<html lang="zh-CN">'+LF+'<head>'+LF+'<meta charset="utf-8">'+LF+'<meta name="viewport" content="width=device-width,initial-scale=1">'+LF+'<title>微室 · 精灵图转 GIF 工具</title>'+LF+'<style id="g2g-style">'+LF+css+LF+'</style>'+LF+'</head>'+LF+'<body>'+LF+body+LF;
 h+=S+' id="gif-script" type="module">'+LF+gif+LF+E+LF;
 h+=S+' id="boot">window.__exportData=(function(){var st=document.getElementById("g2g-style"),wr=document.querySelector(".wrap"),gs=document.getElementById("gif-script");return{css:st?st.textContent:"",body:wr?wr.outerHTML:"",gif:gs?gs.textContent:"",get app(){var ap=document.getElementById("app-script");return ap?ap.textContent:"";}};})();'+E+LF;
 h+=S+' id="app-script">'+LF+app+LF+E+LF;
