@@ -197,7 +197,7 @@ dialog::backdrop{background:rgba(0,0,0,.68)}
   <h2>载入工程</h2>
   <div class="drop" id="drop">
     <div class="dropLine">把 .ase / .aseprite 或图片（.png .jpg .webp .gif .bmp）拖到这里，或 <button class="btn" id="pickBtn" type="button">选择文件</button></div>
-    <div class="muted small" style="margin-top:6px">也可以直接把文件拖进页面；一次选 / 拖多个文件即进入批量处理；图片会先转成单图层 .ase（多帧精灵表自动切帧）</div>
+    <div class="muted small" style="margin-top:6px">也可以直接把文件拖进页面；一次选 / 拖多个文件即进入批量处理；图片会先转成单图层 .ase（默认整张 1 帧、不切帧；精灵表可在下方勾选「切帧」）</div>
   </div>
   <input type="file" id="fileIn" accept=".ase,.aseprite,.png,.jpg,.jpeg,.webp,.gif,.bmp" multiple hidden>
   <div class="row" style="margin-top:8px">
@@ -209,11 +209,13 @@ dialog::backdrop{background:rgba(0,0,0,.68)}
   <div class="estBox" id="convBox" style="display:none">
     <div class="estTitle">图片 → .ase（单图层）</div>
     <div class="row" style="margin:6px 0 4px">
-      <span class="small muted">切帧</span>
-      <input id="convRows" type="number" min="1" max="64" step="1" style="width:62px"> 行 ×
-      <input id="convCols" type="number" min="1" max="64" step="1" style="width:62px"> 列
-      <button class="btn ghost small" id="convApplyBtn" type="button">重新转换</button>
-      <button class="btn ghost small" id="convAutoBtn" type="button">自动识别</button>
+      <label class="chk small"><input type="checkbox" id="convSliceChk"> 切帧（多行 × 多列精灵表）</label>
+      <span class="row" style="gap:6px">
+        <input id="convRows" type="number" min="1" max="64" step="1" style="width:62px"> 行 ×
+        <input id="convCols" type="number" min="1" max="64" step="1" style="width:62px"> 列
+        <button class="btn ghost small" id="convApplyBtn" type="button">重新转换</button>
+        <button class="btn ghost small" id="convAutoBtn" type="button">自动识别</button>
+      </span>
       <button class="btn ghost small" id="convDlBtn" type="button">下载 .ase</button>
     </div>
     <div class="muted small" id="convInfo"></div>
@@ -537,14 +539,14 @@ dialog::backdrop{background:rgba(0,0,0,.68)}
       <p>把 Aseprite 工程（.ase / .aseprite）或图片（.png .jpg .jpeg .webp .gif .bmp）转成拼豆图纸：逐格匹配最接近的拼豆色号，统计用豆，导出带色号图纸。全部在浏览器本机计算，文件不会上传。</p>
       <p><b>上手三步</b>：① 拖入文件 → ② 在「色卡与参数」里选色卡、调参数 → ③ 看预览、导出。</p>
       <ul>
-        <li>图片会先自动转成单图层多帧 .ase（自动切帧），再走同一套流程。</li>
+        <li>图片会先转成单图层 .ase（<b>默认整张 1 帧、不切帧</b>；精灵表想切帧再勾「切帧」），再走同一套流程。</li>
         <li>一次选 / 拖多个文件 → 进入批量处理。</li>
       </ul>
 
       <h2>一、界面速览</h2>
       <table>
         <tr><th>区域</th><th>内容</th></tr>
-        <tr><td>载入工程</td><td>拖放 / 选择文件；「图片导入时去底」开关 + 容差；「图片 → .ase」面板（改行/列重新转换、自动识别、下载 .ase）</td></tr>
+        <tr><td>载入工程</td><td>拖放 / 选择文件；「图片导入时去底」开关 + 容差；「图片 → .ase」面板（切帧开关、行 / 列、重新转换、自动识别、下载 .ase）</td></tr>
         <tr><td>色卡与参数</td><td>色卡 / 缩小图纸（压缩格数）/ 匹配参数 / 豆子与拼板规格</td></tr>
         <tr><td>图层</td><td>.ase 多图层时逐个勾选可见性；「恢复文件可见性」</td></tr>
         <tr><td>帧（多帧时出现）</td><td>帧选择器（下拉 + ◀▶）、帧预览缩略图（按行分组）、处理多帧、多帧导出 ZIP</td></tr>
@@ -618,9 +620,9 @@ dialog::backdrop{background:rgba(0,0,0,.68)}
 
       <h3>5. 图片 → .ase（单图层）</h3>
       <ul>
-        <li><b>自动切帧</b>：识别精灵表的 行×列。</li>
-        <li><b>行 / 列（1–64）</b>：自动识别不对时手动改 →「重新转换」；「自动识别」恢复自动结果；「下载 .ase」把转出来的多帧 .ase 存下来（Aseprite 可直接打开）。</li>
-        <li>信息行显示：原图尺寸 → R 行 × C 列 = 帧数 · 每帧尺寸（自动识别 / 推测 / 手动）+ 去底状态。</li>
+        <li><b>切帧（默认关闭）</b>：图片默认按<b>整张 1 帧</b>转成 .ase，不切分。要切多行 × 多列的精灵表时才勾选「切帧」——会自动识别 行×列 并转换（自动识别常会误切：对不上就手动改 行 / 列 →「重新转换」）；取消勾选恢复整张 1 帧。</li>
+        <li><b>行 / 列（1–64）</b>：勾选「切帧」后才可用；改完点「重新转换」。「自动识别」= 重新自动识别（识别到多行多列就切帧）；「下载 .ase」把转出来的 .ase 存下来（Aseprite 可直接打开）。</li>
+        <li>信息行显示：原图尺寸 → 未切帧（整张 1 帧 W×H）或 R 行 × C 列 = 帧数 · 每帧尺寸（自动识别 / 推测 / 手动）+ 去底状态。</li>
         <li><b>注意</b>：大于 420 万像素的图片会自动等比缩小；GIF/动图只取第一帧；帧顺序按行优先（从左到右、从上到下）。</li>
         <li><b>图片导入时去底</b>：把纯色背景抠成透明（取边框主色 → flood-fill 连通区 + 清内部同色小碎块）。容差 0–255（默认 16）：过大 → 连接近背景色的主体也被抠掉；过小 → 背景边缘残留（0 时抗锯齿边几乎抠不掉）。本来就是透明底 → 自动跳过（显示「原图已是透明底（无需去底）」）。只对图片导入有效。</li>
       </ul>
@@ -673,7 +675,7 @@ dialog::backdrop{background:rgba(0,0,0,.68)}
         <li>透明阈值默认 128 会吃掉 alpha&lt;128 的半透明像素（头纱、纱裙、抗锯齿边）。</li>
         <li>透明豆不参与普通最近色匹配；缩小图纸时不生效。</li>
         <li>缩小图纸下：图纸格数 = 缩小后格数，统计 / 导出 / 分块跟着变；色差对比的是块平均色。</li>
-        <li>图片转 .ase：&gt; 420 万像素自动等比缩小；GIF 只取第一帧；去底只对图片、只对不透明纯色底。</li>
+        <li>图片转 .ase：&gt; 420 万像素自动等比缩小；GIF 只取第一帧；<b>切帧默认关闭</b>（默认整张 1 帧）；去底只对图片、只对不透明纯色底。</li>
         <li>ICC 校正只对带 ICC 的 .ase 有效。</li>
         <li>预览的「标出超阈值（红）」只管显示，不影响导出结果。</li>
         <li>预览：每格 ≥9 px 才画网格线，≥15 px 才显示色号文字；红线每 10 格一条。</li>
@@ -707,8 +709,8 @@ dialog::backdrop{background:rgba(0,0,0,.68)}
       <p class="ans">推荐：最大色号数 <b>12–24</b>（自动把不常用色并到常用色里）；或换 MARD 221 这类色数少的色卡。</p>
       <p class="q">Q5 白底图片导入后满屏都是豆</p>
       <p class="ans">推荐：勾「图片导入时去底」，容差 <b>16</b>；边缘有余白加到 24–32；若浅色主体也被抠，把容差减小。</p>
-      <p class="q">Q6 自动切帧不对（帧数很怪 / 切错方向）</p>
-      <p class="ans">推荐：「图片 → .ase」面板手动改 行 / 列 →「重新转换」；拿不准点「自动识别」恢复。行走图常用 4 行 × 3 列。</p>
+      <p class="q">Q6 图片被切坏了 / 想要不切帧</p>
+      <p class="ans">默认就是<b>不切帧</b>（整张图 1 帧），不会乱切。只有勾选「切帧」才会按 行 × 列 切分；切得不对就手动改 行 / 列 →「重新转换」（行走图常用 4 行 × 3 列），或点「自动识别」重新识别；不需要切帧就取消勾选「切帧」。</p>
       <p class="q">Q7 只需要其中几帧</p>
       <p class="ans">推荐：帧选择器切帧逐张导出；或开「处理多帧」→ 点缩略图选帧 →「处理所选帧」→ 结果表「查看」后单帧导出，或直接「多帧导出 ZIP」。行走图分组：帧预览分组 = 切帧列数（如 3）。</p>
       <p class="q">Q8 想要 .ase 文件</p>
@@ -1209,7 +1211,7 @@ async function parseASE(buf) {
   return { width, height, depth, frameCount, flags, layerOpacityValid, layers, frameCels, framesAll: frameCelsAll, palette, iccBytes, iccObj, profileType, warnings };
 }
 
-/* ============ 图片 → .ase（单图层；多帧精灵表自动切帧） ============ */
+/* ============ 图片 → .ase（单图层；切帧默认关闭，勾选「切帧」后才自动识别/切分） ============ */
 const IMG_EXT_RE = /\.(png|jpe?g|webp|gif|bmp)$/i;
 const ASE_EXT_RE = /\.(ase|aseprite)$/i;
 async function decodeImageRGBA(blob) {
@@ -1446,8 +1448,8 @@ async function makeAseFromImage(f, dec, rows, cols, det) {
 async function convertImageFile(f) {
   const dec = await decodeImageRGBA(f);
   maybeRemoveImageBg(dec);
-  const det = detectImageGrid(dec.w, dec.h, dec.data);
-  return await makeAseFromImage(f, dec, det.rows, det.cols, det);
+  // 默认不切帧：整张图 1 帧。需要切分精灵表时在「图片 → .ase」面板勾选「切帧」（自动识别 / 手动行×列）
+  return await makeAseFromImage(f, dec, 1, 1, { auto: false, mode: 'single' });
 }
 
 /* ============ 图层合成（source-over，premultiplied float） ============ */
@@ -2013,12 +2015,15 @@ function renderConvBox() {
   const conv = S.imgConv;
   if (!conv) { box.style.display = 'none'; return; }
   box.style.display = '';
+  const sliced = (conv.rows * conv.cols) > 1;
   $('#convRows').value = conv.rows;
   $('#convCols').value = conv.cols;
-  const detTxt = conv.auto ? (conv.guess ? '（自动识别·推测，请核对）' : '（自动识别）') : '（手动）';
-  const frTxt = (conv.rows * conv.cols > 1) ? (' = ' + (conv.rows * conv.cols) + ' 帧，每帧 ' + conv.cw + '×' + conv.ch) : (' = 1 帧（' + conv.cw + '×' + conv.ch + '）');
+  const chk = $('#convSliceChk'); if (chk) chk.checked = sliced;
+  $('#convRows').disabled = !sliced; $('#convCols').disabled = !sliced; $('#convApplyBtn').disabled = !sliced;
+  const detTxt = conv.auto ? (conv.guess ? '（自动识别·推测，请核对）' : '（自动识别）') : (sliced ? '（手动）' : '（未切帧）');
+  const partTxt = sliced ? (conv.rows + ' 行 × ' + conv.cols + ' 列 = ' + (conv.rows * conv.cols) + ' 帧，每帧 ' + conv.cw + '×' + conv.ch + ' ' + detTxt) : ('未切帧（整张 1 帧 ' + conv.cw + '×' + conv.ch + '）');
   const bgTxt = conv.bg === 'removed' ? (' · 已去底（' + (conv.bgPx || 0) + ' 像素）') : (conv.bg === 'already' ? ' · 原图已是透明底（无需去底）' : '');
-  $('#convInfo').innerHTML = '原图 ' + esc(conv.srcName) + '（' + conv.origW + '×' + conv.origH + (conv.scaled ? '，过大已缩小为 ' + conv.w + '×' + conv.h : '') + '）→ ' + conv.rows + ' 行 × ' + conv.cols + ' 列' + frTxt + ' ' + detTxt + bgTxt;
+  $('#convInfo').innerHTML = '原图 ' + esc(conv.srcName) + '（' + conv.origW + '×' + conv.origH + (conv.scaled ? '，过大已缩小为 ' + conv.w + '×' + conv.h : '') + '）→ ' + partTxt + bgTxt;
 }
 async function reconvertImage(rows, cols, detOpt) {
   const cur = S.spriteFile, conv = cur && cur.__conv; if (!conv) return;
@@ -3116,6 +3121,11 @@ function bindEvents() {
     reconvertImage(rows, cols);
   });
   $('#convAutoBtn').addEventListener('click', autoReconvertActive);
+  $('#convSliceChk').addEventListener('change', e => {
+    if (!S.imgConv) return;
+    if (e.target.checked) autoReconvertActive();
+    else reconvertImage(1, 1, { auto: false, mode: 'single' });
+  });
   $('#imgBgChk').addEventListener('change', e => {
     S.cfg.imgBg = e.target.checked; saveCfg();
     $('#imgBgTolIn').disabled = !S.cfg.imgBg;
