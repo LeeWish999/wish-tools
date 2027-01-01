@@ -10,6 +10,7 @@
 | `deepseek-kit.html` | DeepSeek 工具箱（搜索/抓取/OCR/ASR/TTS/用量） | 站内提供在线版；需在页内填自己的 DeepSeek API Key |
 | `file_cleaner.pyw` | 文件清理助手（Windows 磁盘清理 + AI 分析/主对话） | 下载后运行（需 Python 3） |
 | `namer.html` | 有机物命名助手（画结构 ⇄ 系统命名） | 站内提供在线版；名称→结构需在页内自填大模型 Key |
+| `pindou.html` | 拼豆图纸工具（.ase / 图片 → 拼豆色号图纸） | 站内提供在线版 |
 | `mp4-wav.html` | MP4 ⇄ WAV 互转（本地音视频小工具） | 站内提供在线版 |
 | `organic_color_tuner.html` | 有机元素配色调试器（化学结构图调色） | 站内提供在线版 |
 | `inorganic_color_tuner.html` | 无机元素配色调试器（元素周期表 + 3D 晶体结构调色） | 站内提供在线版 |
@@ -88,6 +89,17 @@ Windows 桌面磁盘清理助手（单文件 .pyw，只用 Python 标准库 + tk
 - 突破上限：ASR 在浏览器里解码为 16kHz 单声道 PCM，按 ≤115 秒在安静点切片逐段请求再合并（突破 8 MiB / 120 s）；TTS 计费字符超过 10000 时按句读切段并发合成后拼成单个 wav
 - OCR rich 模式按返回的 box 坐标用 canvas 裁图
 - 单文件 HTML：用 Chrome / Edge 打开即可
+
+## pindou.html —— 拼豆图纸工具
+
+把 Aseprite 工程（.ase / .aseprite）或图片变成拼豆图纸的单文件工具：按所选色卡逐格匹配最接近的拼豆色号。
+
+- 读 .ase / .aseprite（32/16/8 bpp、zlib cel、多帧、图层可见性合成）；图片（.png .jpg .webp .gif .bmp）自动切帧转成单图层多帧 .ase，可选纯色去底，可下载 .ase
+- 内置 4 套 MARD 色卡（221 主流 / 221 源码 / 291 / 295），可编辑、导入导出 JSON；CIEDE2000 / ΔE76 / RGB 三种匹配；透明阈值、最大色号数、透明豆（H1 / T1）、存疑色差阈值
+- 缩小图纸（倍数 n 或目标格数；平均色 / 众数色号；空块阈值）；多帧（帧选择器、按行分组帧预览、处理多帧、多帧导出 ZIP）；批量处理（混选 .ase / 图片，汇总 CSV / ZIP）
+- 导出：色号清单 CSV、映射 JSON、色块 PNG；带色号 PNG / SVG / PDF（整图或分块 ZIP + 坐标图，每格 12–48 px）
+- 黑底 / 白底主题；豆径 / 拼板规格与预计实际大小；首次打开自动弹出使用指南，之后右下角「?」可再看
+- 单文件、离线可用：用 Chrome / Edge 打开即可
 
 ## periodic_table.py —— A3 元素周期表生成器
 
